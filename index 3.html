@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ACRO’LOCK">
+<meta name="theme-color" content="#0a1430">
+<title>ACRO’LOCK Motion Lab</title>
+<style>
+/* VOICE: sportif premium, calme, lisible en gymnase
+   IDEA: tableau de bord d'entraîneur ; chaque essai = une fiche verrouillée
+   PICTURE: silhouettes SVG de contrepoids, vidéo et trace de stabilité
+   COLOUR/TYPE: bleu nuit, turquoise (acquis), ambre (à travailler), rouge STOP ; police système
+   LAYOUT: en-tête collant, écrans empilés, grandes zones tactiles 48 px */
+:root{--bg:#0a1430;--bg2:#0f1c40;--pn:#132350;--pn2:#1a2f66;--ln:#2b4689;--tq:#2ee6c8;--tqd:#0f5f57;--am:#ffb547;--amd:#5a3d0c;--rd:#ff4d5e;--tx:#eef4ff;--mu:#a9bbe0;--r:16px;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{min-height:100vh;padding:0 env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,.btn{font:inherit;color:var(--tx);min-height:48px;min-width:48px;border-radius:12px;border:1px solid var(--ln);background:var(--pn2);padding:10px 16px;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+button:active{transform:scale(.98)}
+.p{background:var(--tq);color:#03241f;border-color:var(--tq);font-weight:700}
+.a{background:var(--am);color:#2b1a00;border-color:var(--am);font-weight:700}
+.ghost{background:transparent}
+.sel{background:var(--tqd);border-color:var(--tq);box-shadow:inset 0 0 0 2px var(--tq);font-weight:700}
+.selA{background:var(--amd);border-color:var(--am);box-shadow:inset 0 0 0 2px var(--am);font-weight:700}
+svg{display:block}
+button svg,.btn svg{width:22px;height:22px;flex:none}
+input[type=number],input[type=password],input[type=text]{font:inherit;font-size:17px;color:var(--tx);background:var(--bg2);border:1px solid var(--ln);border-radius:10px;padding:10px;min-height:48px;width:100%}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--tq)}
+h1,h2,h3{line-height:1.1;margin:.2em 0 .5em;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,44px)}h2{font-size:clamp(22px,3.6vw,30px)}h3{font-size:19px}
+p{margin:.4em 0}
+small,.mu{color:var(--mu)}
+</style>
+</head>
+<body>
+<style>
+#hdr{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:rgba(10,20,48,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:48px;padding-right:6px}
+.brand b{font-size:19px;letter-spacing:.02em;display:block;line-height:1}.brand small{font-size:12px;color:var(--tq);display:block}
+.ctx{flex:1;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;border:1px solid var(--ln);background:var(--bg2);font-size:13px;white-space:nowrap}
+.chip.tq{border-color:var(--tq);color:var(--tq)}.chip.am{border-color:var(--am);color:var(--am)}.chip.rd{border-color:var(--rd);color:#ffb3ba}
+.stopb{background:var(--rd);border-color:var(--rd);color:#fff;font-weight:900;letter-spacing:.06em;min-width:76px}
+#banner{padding:0 12px}
+.ban{margin:10px auto 0;max-width:1100px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:12px;border:1px dashed var(--am);background:#2a2207;color:#ffe2a8;font-size:14px}
+.ban.tq{border-color:var(--tq);background:#082a2b;color:#c8fff5}
+main{max-width:1100px;margin:0 auto;padding:16px 12px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:16px;margin:0 0 14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.end{justify-content:flex-end}
+.tile{flex-direction:column;align-items:flex-start;text-align:left;min-height:120px;padding:16px;border-radius:var(--r);background:linear-gradient(160deg,var(--pn2),var(--pn))}
+.tile svg{width:38px;height:38px;color:var(--tq)}
+.tile b{font-size:20px}.tile small{font-size:14px}
+.q{margin:14px 0 6px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{flex:1 1 130px}
+.hero{display:grid;gap:16px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+.figbox{background:radial-gradient(120% 90% at 50% 20%,#1d3a7a,#0d1838);border-radius:var(--r);border:1px solid var(--ln);padding:8px}
+.fig{width:100%;height:auto}
+.seq{display:flex;align-items:center;gap:4px}.seq>div{flex:1}.seq .arr{flex:none;color:var(--tq);font-size:24px}
+.fam{border-top:4px solid var(--tq)}
+.lv{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:560px){.lv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lvt{flex-direction:column;align-items:flex-start;text-align:left;min-height:96px;padding:10px;gap:4px;font-size:14px}
+.lvt b{font-size:15px}
+.lvt.locked{opacity:.62;border-style:dashed}
+.lk{width:20px;height:20px}
+.unlock .sh{animation:op 1.4s ease-out forwards;transform-origin:16px 11px}
+@keyframes op{0%{transform:none}60%{transform:translateY(-3px) rotate(28deg)}100%{transform:translateY(-3px) rotate(28deg)}}
+.dots{display:inline-flex;gap:4px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--tq);display:inline-block}.dots i.on{background:var(--tq)}
+.vwrap{position:relative;background:#000;border-radius:12px;overflow:hidden}
+.vwrap video,.vwrap canvas{display:block;width:100%;max-height:62vh;object-fit:contain;background:#000}
+.gridov{position:absolute;inset:0;pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ctl .tl{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:92px;text-align:center}
+.cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:var(--tq);text-shadow:0 4px 30px #000;pointer-events:none}
+.bar{height:12px;border-radius:99px;background:var(--bg2);overflow:hidden;border:1px solid var(--ln)}.bar>i{display:block;height:100%;background:var(--tq);width:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:13px}
+.scroll{overflow-x:auto}
+.st-accord{color:var(--tq)}.st-ecart{color:var(--am)}.st-nc{color:var(--mu)}
+.pri{border:2px solid var(--am);background:linear-gradient(160deg,#3a2a0a,var(--pn))}
+.rec{border:2px solid var(--tq)}
+.badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--tq);color:#03241f}
+.badge.am{background:var(--am);color:#2b1a00}
+.mat td,.mat th{text-align:center;padding:4px}
+.mat td button{width:100%;min-height:52px;padding:4px;font-size:13px;flex-direction:column;gap:0}
+.note{font-size:13px;color:var(--mu);border-left:3px solid var(--ln);padding-left:10px;margin-top:10px}
+.ok{color:var(--tq)}.ko{color:#ff98a2}.wa{color:var(--am)}
+details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--tq)}
+.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,20,.86)}
+.ov[hidden]{display:none}
+.stopbox{background:#3b0710;border:3px solid var(--rd);border-radius:24px;padding:28px;max-width:560px;text-align:center}
+.stopbox h1{font-size:64px;color:#fff;margin:0}
+.mbox{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:20px;max-width:520px;width:100%}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#051028;border:1px solid var(--tq);color:var(--tx);padding:12px 18px;border-radius:12px;max-width:90vw;box-shadow:0 10px 30px #0008;display:none}
+.hidev{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.hbar{display:flex;align-items:center;gap:8px;margin:6px 0}.hbar span{width:120px;flex:none}.hbar div{flex:1;height:18px;background:var(--bg2);border-radius:6px;overflow:hidden}.hbar div i{display:block;height:100%;background:var(--am)}
+</style>
+<header id="hdr"></header>
+<div id="banner"></div>
+<main id="app"><div class="card"><h1>ACRO’LOCK</h1><p>Chargement de l’application…</p></div></main>
+<div id="stopOv" class="ov" hidden role="alertdialog" aria-label="Arrêt sécurité"><div class="stopbox">
+<svg viewBox="0 0 64 64" width="84" height="84" style="margin:0 auto 8px"><path d="M20 4h24l16 16v24L44 60H20L4 44V20z" fill="#ff4d5e" stroke="#fff" stroke-width="3"/><rect x="18" y="28" width="28" height="8" rx="2" fill="#fff"/></svg>
+<h1>STOP</h1><p style="font-size:20px">Arrêtez immédiatement la figure.<br>Revenez en appui stable au sol.</p><p style="font-size:24px;font-weight:800;color:#ffd1d6">Appelez le professeur.</p>
+<p class="mu">Aucune progression n’est possible sur ce défi tant que le professeur n’a pas autorisé la reprise.</p>
+<button class="p" data-act="stopClose" style="margin-top:12px">Le professeur est prévenu — fermer</button></div></div>
+<div id="modal" class="ov" hidden><div class="mbox" id="mbox"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+'use strict';
+/* ========== Utilitaires ========== */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+const fmt=(n,d=1)=>(n==null||!isFinite(n))?'—':Number(n).toFixed(d).replace('.',',');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',ms);}
+function ask(msg,btns){return new Promise(res=>{const box=$('#mbox');box.innerHTML='<p style="font-size:18px"></p><div class="row end" style="margin-top:14px"></div>';box.firstChild.textContent=msg;const row=box.lastChild;btns.forEach(b=>{const e=document.createElement('button');e.textContent=b.t;if(b.c)e.className=b.c;e.onclick=()=>{$('#modal').hidden=true;res(b.v);};row.appendChild(e);});$('#modal').hidden=false;});}
+const confirmBox=(m,ok='Confirmer')=>ask(m,[{t:'Annuler',v:false},{t:ok,v:true,c:'a'}]);
+
+const ICON={
+back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+book:'<svg viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+run:'<svg viewBox="0 0 24 24"><circle cx="7" cy="4.5" r="2" fill="currentColor"/><circle cx="17" cy="4.5" r="2" fill="currentColor"/><path d="M7 7v6l-2 7M7 13l2 7M17 7v6l2 7M17 13l-2 7M8 9l4 2 4-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+prof:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 13l3-3 3 2 4-5M8 21h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+test:'<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+demo:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>',
+cam:'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11l6-3v9l-6-3z" fill="currentColor"/></svg>',
+eye:'<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
+lock:'<svg viewBox="0 0 24 24" class="lk"><path class="sh" d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/></svg>',
+open:'<svg viewBox="0 0 24 24" class="lk"><path d="M8 11V8a4 4 0 0 1 7.6-1.7" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/></svg>',
+check:'<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+file:'<svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM14 2v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
+pause:'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/></svg>'
+};
+const LOGO='<svg viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="10" fill="#132350" stroke="#2ee6c8"/><circle cx="12" cy="9" r="3" fill="#2ee6c8"/><circle cx="28" cy="9" r="3" fill="#ffb547"/><path d="M12 13l-3 9 2 10M28 13l3 9-2 10M12 15l8 3 8-3" fill="none" stroke="#eef4ff" stroke-width="2.4" stroke-linecap="round"/><rect x="16" y="24" width="8" height="7" rx="1.5" fill="#2ee6c8"/><path d="M17.5 24v-2a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="#2ee6c8" stroke-width="1.6"/></svg>';
+
+/* ========== Catalogue : 4 familles × 4 niveaux ========== */
+const LV=['B','A','O','D'], LVN={B:'Bronze',A:'Argent',O:'Or',D:'Diamant'}, LVC={B:'#d39a68',A:'#c9d6ea',O:'#ffd25a',D:'#86ecff'};
+const FAM=[{id:'F1',name:'Contrepoids debout'},{id:'F2',name:'Contrepoids fléchi'},{id:'F3',name:'Contrepoids en appuis décalés'},{id:'F4',name:'Contrepoids bas'}];
+const DEF={setup:'Face à face, pieds au sol largeur de bassin, prise réciproque validée par le professeur, tapis en place.',hold:'Tenue d’au moins 3 s, posture contrôlée.',ret:'Retour synchronisé à l’équilibre, sans tension, sans lâcher.'};
+const SAFE='Pas de hauteur, pas de lâcher en tension. Amplitude validée par le professeur. Aide/surveillance selon le dispositif prévu. Douleur ou déséquilibre : STOP.';
+const RAW={
+'F1-B':{name:'Debout — inclinaison légère',goal:'Construire un contrepoids debout avec une faible inclinaison opposée, progressive.',hold:'Faible inclinaison opposée tenue 3 s.',ret:'Retour contrôlé ensemble à la verticale.',spec:'Inclinaison progressive et retour contrôlé',pose:{lean:6}},
+'F1-A':{name:'Debout — inclinaison adaptée',goal:'Trouver l’inclinaison adaptée à la masse du partenaire, pieds fixes.',setup:'Même montage ; inclinaison choisie et validée avec le professeur.',hold:'Pieds fixes, inclinaison adaptée tenue 3 s.',spec:'Pieds strictement fixes pendant toute la tenue',pose:{lean:10,marks:1}},
+'F1-O':{name:'Debout — départ sur signal',goal:'Partir exactement ensemble sur un signal commun.',setup:'Montage F1 ; un partenaire annonce « prêts, ensemble, fixe ».',ret:'Retour simultané, lui aussi au signal.',spec:'Départ simultané sur le signal commun',pose:{lean:10,signal:1}},
+'F1-D':{name:'Debout — enchaînement synchronisé',goal:'Entrée, tenue 3 s et retour simultanés, sans déplacement parasite.',spec:'Entrée, tenue et retour simultanés sans déplacement parasite',seq:[{lean:0},{lean:10},{lean:0}],labels:['Entrée','Tenue 3 s','Retour']},
+'F2-B':{name:'Fléchi — flexion légère',goal:'Fléchir légèrement les jambes ensemble avec une faible inclinaison.',setup:'Montage F1 ; flexion légère et simultanée, jamais forcée.',hold:'Légère flexion et faible inclinaison tenues 3 s.',spec:'Flexion légère et simultanée',pose:{lean:6,flex:.22},extra:'Ne jamais forcer la profondeur de flexion.'},
+'F2-A':{name:'Fléchi — posture contrôlée',goal:'Adapter la flexion à chacun et contrôler la posture pendant 3 s.',spec:'Dos aligné, flexion adaptée et stable',pose:{lean:8,flex:.32},extra:'Ne jamais forcer la profondeur de flexion.'},
+'F2-O':{name:'Fléchi — passage progressif',goal:'Passer progressivement du debout à la légère flexion, puis tenir 3 s.',spec:'Passage progressif sans à-coup',seq:[{lean:6},{lean:8,flex:.3}],labels:['Debout','Légère flexion 3 s'],extra:'Ne jamais forcer la profondeur de flexion.'},
+'F2-D':{name:'Fléchi — descente et remontée',goal:'Descendre et remonter ensemble, avec une tenue intermédiaire de 3 s.',spec:'Descente et remontée synchronisées, tenue intermédiaire 3 s',seq:[{lean:6},{lean:8,flex:.32},{lean:6}],labels:['Debout','Tenue 3 s','Remontée'],extra:'Ne jamais forcer la profondeur de flexion.'},
+'F3-B':{name:'Appuis décalés — installation',goal:'Installer des appuis légèrement décalés, fixes et validés, avant la mise en tension.',setup:'Chacun place un pied légèrement devant l’autre AVANT toute tension ; appuis validés.',hold:'Faible inclinaison tenue 3 s.',spec:'Appuis décalés installés avant la tension',pose:{lean:6,stag:1,marks:1}},
+'F3-A':{name:'Appuis décalés — mise en tension',goal:'Mettre en tension de façon contrôlée sur appuis décalés.',spec:'Mise en tension progressive, appuis fixes',pose:{lean:10,stag:1}},
+'F3-O':{name:'Appuis décalés — entrée synchronisée',goal:'Entrer ensemble dans la figure sans déplacer les pieds.',spec:'Aucun déplacement des pieds à l’entrée',seq:[{lean:0,stag:1},{lean:10,stag:1}],labels:['Sans tension','Entrée ensemble']},
+'F3-D':{name:'Appuis décalés — entrée, tenue, sortie',goal:'Entrée, tenue 3 s et sortie synchronisées.',setup:'Pour changer d’appuis : revenir entièrement à l’équilibre sans tension, déplacer les pieds, puis reconstruire la figure.',spec:'Sortie synchronisée ; aucun pied déplacé en tension',seq:[{lean:0,stag:1},{lean:10,stag:1},{lean:0,stag:1}],labels:['Entrée','Tenue 3 s','Sortie'],extra:'Aucune rotation ni déplacement en tension.'},
+'F4-B':{name:'Bas — posture basse légère',goal:'Tenir une posture basse de faible amplitude, adaptée et validée, pieds au sol.',spec:'Posture basse de faible amplitude, pieds au sol',pose:{lean:5,low:.42},extra:'Si la posture basse n’est pas accessible : amplitude moindre, jamais de flexion profonde imposée.'},
+'F4-A':{name:'Bas — stabilisation reproductible',goal:'Retrouver et stabiliser la même posture basse, de façon reproductible.',spec:'Même posture retrouvée et stable',pose:{lean:7,low:.48},extra:'Si la posture basse n’est pas accessible : amplitude moindre, jamais de flexion profonde imposée.'},
+'F4-O':{name:'Bas — transition lente',goal:'Descendre lentement d’une posture plus haute vers la posture basse, puis tenir 3 s.',spec:'Transition lente et continue',seq:[{lean:6,flex:.1},{lean:7,low:.48}],labels:['Plus haut','Bas 3 s'],extra:'Si la posture basse n’est pas accessible : amplitude moindre, jamais de flexion profonde imposée.'},
+'F4-D':{name:'Bas — deux positions basses',goal:'Enchaîner deux positions basses déjà maîtrisées, chacune tenue 3 s, reliées par un retour complet à l’équilibre.',spec:'Deux tenues de 3 s et retour complet à l’équilibre entre les deux',seq:[{lean:6,low:.4},{lean:0},{lean:7,low:.5}],labels:['Basse 1 : 3 s','Retour équilibre','Basse 2 : 3 s'],extra:'Si la posture basse n’est pas accessible : amplitude moindre, jamais de flexion profonde imposée.'}
+};
+const CH={};
+FAM.forEach(f=>LV.forEach((l,i)=>{const id=f.id+'-'+l,r=RAW[id];CH[id]=Object.assign({id,fam:f.id,lvl:l,idx:i,setup:DEF.setup,hold:DEF.hold,ret:DEF.ret},r);}));
+const chName=id=>CH[id]?(id+' · '+LVN[CH[id].lvl]+' — '+CH[id].name):id;
+
+/* ========== Silhouettes SVG paramétrables ========== */
+function figPts(p){
+  const out={};
+  [-1,1].forEach(side=>{
+    const dir=side<0?1:-1, ax=side<0?116:204, g=196;
+    const lean=(p.lean||0)*Math.PI/180, k=Math.min(.75,(p.flex||0)+(p.low||0))*1.15;
+    const feet=[[ax-dir*(p.stag?(side<0?16:-8):6),g],[ax+dir*(p.stag?(side<0?-6:14):6),g]];
+    const knees=feet.map(f=>[f[0]+dir*Math.sin(k)*40,g-Math.cos(k)*40]);
+    const km=[(knees[0][0]+knees[1][0])/2,(knees[0][1]+knees[1][1])/2];
+    const ta=k+lean*.4;
+    const hip=[km[0]-dir*Math.sin(ta)*42,km[1]-Math.cos(ta)*42];
+    const tl=lean+(p.low?p.low*.15:0);
+    const sh=[hip[0]-dir*Math.sin(tl)*50,hip[1]-Math.cos(tl)*50];
+    const head=[hip[0]-dir*Math.sin(tl)*64,hip[1]-Math.cos(tl)*64];
+    out[side<0?'L':'R']={feet,knees,hip,sh,head};
+  });
+  out.grip=[160,(out.L.sh[1]+out.R.sh[1])/2+14];
+  return out;
+}
+function figSVG(p,o){
+  o=o||{};const P=figPts(p);const col={L:'#2ee6c8',R:'#ffd9a0'};
+  let s='<svg viewBox="0 0 320 222" class="fig" role="img" aria-label="'+esc(o.label||'Schéma indicatif de la posture')+'">';
+  s+='<rect x="24" y="196" width="272" height="12" rx="4" fill="#24427f"/><rect x="24" y="196" width="272" height="3" fill="#3a63b5"/>';
+  if(p.signal) s+='<g><rect x="96" y="6" width="128" height="26" rx="13" fill="#0b2a2c" stroke="#2ee6c8"/><text x="160" y="24" text-anchor="middle" font-size="12" fill="#2ee6c8" font-family="sans-serif">prêts · ensemble · fixe</text></g>';
+  ['L','R'].forEach(k=>{const b=P[k],c=col[k];
+    if(p.marks) b.feet.forEach(f=>{s+='<rect x="'+(f[0]-9)+'" y="'+(f[1]-2)+'" width="18" height="5" rx="2" fill="#ffb547"/>';});
+    b.feet.forEach((f,i)=>{const kn=b.knees[i];s+='<path d="M'+f[0]+' '+f[1]+'L'+kn[0].toFixed(1)+' '+kn[1].toFixed(1)+'L'+b.hip[0].toFixed(1)+' '+b.hip[1].toFixed(1)+'" stroke="'+c+'" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';});
+    s+='<path d="M'+b.hip[0].toFixed(1)+' '+b.hip[1].toFixed(1)+'L'+b.sh[0].toFixed(1)+' '+b.sh[1].toFixed(1)+'" stroke="'+c+'" stroke-width="12" stroke-linecap="round"/>';
+    s+='<path d="M'+b.sh[0].toFixed(1)+' '+b.sh[1].toFixed(1)+'L'+P.grip[0]+' '+P.grip[1].toFixed(1)+'" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/>';
+    s+='<circle cx="'+b.head[0].toFixed(1)+'" cy="'+b.head[1].toFixed(1)+'" r="10" fill="'+c+'"/>';
+    s+='<circle cx="'+b.hip[0].toFixed(1)+'" cy="'+b.hip[1].toFixed(1)+'" r="4" fill="#0a1430" stroke="#fff" stroke-width="1.5"/>';
+  });
+  s+='<circle cx="160" cy="'+P.grip[1].toFixed(1)+'" r="5" fill="#fff"/>';
+  if(o.caption) s+='<text x="160" y="219" text-anchor="middle" font-size="12" fill="#a9bbe0" font-family="sans-serif">'+esc(o.caption)+'</text>';
+  return s+'</svg>';
+}
+function seqSVG(arr,labels){return '<div class="seq">'+arr.map((p,i)=>(i?'<span class="arr" aria-hidden="true">➜</span>':'')+'<div>'+figSVG(p,{caption:labels&&labels[i]})+'</div>').join('')+'</div>';}
+function chSVG(ch){return '<div class="figbox">'+(ch.seq?seqSVG(ch.seq,ch.labels):figSVG(ch.pose,{caption:'Posture cible'}))+'</div>';}
+
+/* ========== État ========== */
+function newStore(demo){return {sessionId:demo?'DEMO-FICTIF':('S'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+rid()),deviceId:'IPAD-'+rid(),demo:!!demo,pairs:{},imports:{},settings:{groups:7,stable:2,mobile:5,code:'1234'},dirty:false};}
+let REAL=newStore(false),DEMOST=null,DEMO=false;
+try{const raw=sessionStorage.getItem('acrolock-v6');if(raw){const o=JSON.parse(raw);if(o&&o.sessionId&&o.pairs&&o.settings&&!o.demo){REAL=o;REAL.imports=REAL.imports||{};}}}catch(e){}
+const st=()=>DEMO?DEMOST:REAL;
+function save(){if(DEMO)return;REAL.dirty=true;try{sessionStorage.setItem('acrolock-v6',JSON.stringify(REAL));}catch(e){}}
+function saveClean(){try{sessionStorage.setItem('acrolock-v6',JSON.stringify(REAL));}catch(e){}}
+let cur={pairKey:null,cid:null,cycle:null},REALCUR=null;
+const UI={selG:null,selP:null,tmp:{},teacherOK:false,justUnlocked:null,tval:{},prev:'home'};
+function pairObj(key,s){s=s||st();if(!s.pairs[key]){const m=/^G(\d+)-([AB])$/.exec(key);s.pairs[key]={key,group:+m[1],pair:m[2],prog:{},attempts:[],validations:[],refusals:[]};}return s.pairs[key];}
+function prog(key,cid,s){const p=pairObj(key,s);if(!p.prog[cid])p.prog[cid]={series:0,validated:false,validatedAt:null,requested:false,danger:false,last:null};return p.prog[cid];}
+function peekProg(key,cid,s){s=s||st();const p=s.pairs[key];return p&&p.prog[cid]||null;}
+
+/* ========== Contrôle central des accès ========== */
+function canStartChallenge(key,cid,s){
+  s=s||st();const ch=CH[cid];if(!key||!ch||!/^G\d+-[AB]$/.test(key))return false;
+  if(ch.idx===0)return true;
+  const prev=peekProg(key,ch.fam+'-'+LV[ch.idx-1],s);
+  return !!(prev&&prev.validated);
+}
+function chState(key,cid){
+  const p=peekProg(key,cid);
+  if(p&&p.validated)return {k:'valide',t:'Validé',c:'tq'};
+  if(!canStartChallenge(key,cid))return {k:'verrouille',t:'Verrouillé',c:''};
+  if(!p)return {k:'dispo',t:'Disponible',c:''};
+  if(p.danger)return {k:'consolider',t:'À consolider · arrêt sécurité',c:'rd'};
+  if(p.requested)return {k:'demande',t:'Validation demandée',c:'am'};
+  if(p.series>0)return {k:'encours',t:'En cours',c:'tq'};
+  if(p.last==='fail'||p.last==='uncertain')return {k:'consolider',t:'À consolider',c:'am'};
+  return {k:'dispo',t:'Disponible',c:''};
+}
+const prereqText=cid=>{const ch=CH[cid];return ch.idx?('Prérequis : '+ch.fam+'-'+LV[ch.idx-1]+' ('+LVN[LV[ch.idx-1]]+') validé par le professeur'):'';};
+const dots=n=>'<span class="dots" aria-label="'+n+' sur 2"><i class="'+(n>0?'on':'')+'"></i><i class="'+(n>1?'on':'')+'"></i></span> '+n+'/2';
+
+/* ========== Médias : création et libération ========== */
+function revokeAtt(a){if(a&&a.video&&a.video.url){try{URL.revokeObjectURL(a.video.url);}catch(e){}a.video.url=null;a.video.gone=true;}if(a&&a.m){a.m.A=null;a.m.B=null;}}
+function cycleHasVideo(){return !!(cur.cycle&&cur.cycle.atts.some(a=>a.video&&a.video.url));}
+function dropCycle(){if(cur.cycle)cur.cycle.atts.forEach(revokeAtt);cur.cycle=null;}
+const curAtt=()=>cur.cycle&&cur.cycle.atts.length?cur.cycle.atts[cur.cycle.atts.length-1]:null;
+
+/* ========== Navigation ========== */
+let screen='home',sArg=null;
+const SCREENS={},AFTER={};
+const PARENT={select:'home',families:'select',sheet:'families',capture:'sheet',feel:'sheet',regard:'sheet',measure:'sheet',confront:'sheet',defi:'sheet',bilan:'families',compare:'bilan',teacher:'home',tdetail:'teacher',test:'home'};
+function guard(n){
+  const a=curAtt();
+  const need={
+    families:()=>!!cur.pairKey,
+    capture:()=>!!(a&&!a.captured&&canStartChallenge(cur.pairKey,a.cid)),
+    feel:()=>!!(a&&a.captured),
+    regard:()=>!!(a&&a.feelLocked),
+    measure:()=>!!(a&&a.obsLocked&&a.mode==='video'&&a.video&&a.video.url),
+    confront:()=>!!(a&&a.obsLocked),
+    defi:()=>!!(a&&a.obsLocked&&a.confronted),
+    compare:()=>!!(cur.cycle&&cur.cycle.atts.filter(x=>x.done).length>=2),
+    bilan:()=>!!(cur.pairKey&&cur.cid)
+  };
+  if(need[n]&&!need[n]()){toast('Étape non accessible pour l’instant : terminez d’abord l’étape en cours.');return false;}
+  return true;
+}
+function go(n,arg){if(!guard(n))return;cleanup();if(n!==screen&&!['library','tvalid'].includes(screen))UI.prev=screen;screen=n;sArg=arg;render();window.scrollTo(0,0);}
+function back(){
+  if(screen==='library'||screen==='tvalid'){const p=UI.prev&&UI.prev!==screen?UI.prev:'home';return go(p,p==='sheet'?cur.cid:undefined);}
+  let p=PARENT[screen]||'home';
+  if(p==='families'&&!cur.pairKey)p='select';
+  if(p==='sheet')return go('sheet',cur.cid||sArg);
+  if(p==='bilan'&&!(cur.pairKey&&cur.cid))p='families';
+  go(p);
+}
+function resume(){const a=curAtt();if(!a)return;const m={capture:'capture',feel:'feel',regard:'regard',measure:'measure',confront:'confront',defi:'defi',done:'defi'};go(m[a.stage]||'sheet');}
+function render(){renderHeader();renderBanner();$('#app').innerHTML=(SCREENS[screen]||SCREENS.home)(sArg);if(AFTER[screen])AFTER[screen](sArg);}
+function renderHeader(){
+  let c='';
+  if(DEMO)c+='<span class="chip am">Démo · données fictives</span>';
+  if(cur.pairKey)c+='<span class="chip tq">'+esc(cur.pairKey.replace('-',' · binôme '))+'</span>';
+  if(cur.cid)c+='<span class="chip">'+esc(cur.cid)+'</span>';
+  $('#hdr').innerHTML=(screen!=='home'?'<button class="ghost" data-act="back" aria-label="Retour">'+ICON.back+'</button>':'')+
+  '<div class="brand" data-act="go" data-arg="home" role="button" aria-label="Accueil">'+LOGO+'<div><b>ACRO’LOCK</b><small>Motion Lab</small></div></div>'+
+  '<div class="ctx">'+c+'</div><button class="ghost" data-act="go" data-arg="library" aria-label="Bibliothèque">'+ICON.book+'</button>'+
+  '<button class="stopb" data-act="stop" aria-label="Arrêt sécurité : STOP">STOP</button>';
+}
+function renderBanner(){
+  let h='';const a=curAtt();
+  if(DEMO)h+='<div class="ban"><span><b>Mode démonstration</b> : données et vidéos synthétiques, fictives, séparées des résultats réels.</span><button data-act="exitDemo">Quitter la démo</button></div>';
+  if(a&&!a.done&&!['capture','feel','regard','measure','confront','defi'].includes(screen))h+='<div class="ban tq"><span>Essai '+a.n+' en cours ('+esc(a.cid)+') — rien n’est perdu.</span><button class="p" data-act="resume">Reprendre l’essai</button></div>';
+  $('#banner').innerHTML=h;
+}
+
+/* ========== Nettoyage des ressources par écran ========== */
+let CAM={stream:null,rec:null,timers:[],raf:0},LIBT=0,DEMOANIM=0;
+function stopStream(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});CAM.stream=null;}}
+function cleanup(){
+  CAM.timers.forEach(clearTimeout);CAM.timers=[];
+  if(CAM.rec&&CAM.rec.state!=='inactive'){CAM.rec.ondataavailable=null;CAM.rec.onstop=null;try{CAM.rec.stop();}catch(e){}}
+  CAM.rec=null;stopStream();cancelAnimationFrame(CAM.raf);cancelAnimationFrame(DEMOANIM);
+  clearInterval(LIBT);DRAG=null;
+  document.querySelectorAll('video').forEach(v=>{try{v.pause();}catch(e){}});
+}
+
+/* ========== Écran : accueil ========== */
+SCREENS.home=()=>'<section class="hero card" style="background:linear-gradient(150deg,#16306c,#0c1838)"><div><h1>ACRO’LOCK<br><span style="color:var(--tq);font-size:.6em">Motion Lab · acrosport 4e</span></h1><p>Mission Freeze : construire un contrepoids bas, le figer au moins 3 secondes, entrer et sortir ensemble.</p><p class="mu">On observe d’abord, le numérique vient ensuite.</p></div><div class="figbox">'+figSVG({lean:9,signal:1},{label:'Deux partenaires en contrepoids face à face'})+'</div></section>'+
+'<div class="grid">'+
+[['training',ICON.run,'Entraînement','Groupe, binôme, défis, vidéo'],['library',ICON.book,'Bibliothèque','Mémos, défis, sécurité'],['teacher',ICON.prof,'Espace professeur','Suivi, validations, bilans'],['test',ICON.test,'Tester mon iPad','Caméra, enregistrement, fichiers'],['demo',ICON.demo,'Démonstration','Parcours complet fictif']].map(t=>'<button class="tile" data-act="home" data-arg="'+t[0]+'">'+t[1]+'<b>'+t[2]+'</b><small>'+t[3]+'</small></button>').join('')+
+'</div><div class="card" style="margin-top:14px"><h3>Données et filmage</h3><p class="mu">Aucun compte, aucun nom, aucun son, aucun envoi réseau. Les vidéos restent temporaires dans la mémoire de l’iPad et sont supprimées au changement de binôme ou à l’effacement. Usage soumis à l’accord de l’établissement et au cadre défini par le DPD ; un parcours sans filmage est toujours possible. Un traitement local ne suffit pas à lui seul à garantir la conformité RGPD.</p></div>';
+
+/* ========== Écran : groupe et binôme ========== */
+SCREENS.select=()=>{const n=st().settings.groups;let g='';for(let i=1;i<=n;i++)g+='<button class="'+(UI.selG===i?'sel':'')+'" data-act="pickG" data-arg="'+i+'" style="font-size:20px;min-width:72px">G'+i+'</button>';
+return '<h2>Qui s’entraîne ?</h2><div class="card"><div class="q">Groupe</div><div class="row">'+g+'</div><div class="q">Binôme</div><div class="row">'+['A','B'].map(p=>'<button class="'+(UI.selP===p?'sel':'')+'" data-act="pickP" data-arg="'+p+'" style="font-size:20px;min-width:110px">Binôme '+p+'</button>').join('')+'</div>'+
+'<div class="row end" style="margin-top:16px"><button class="p" data-act="pickOK">Voir nos défis</button></div></div><p class="note">Les acquis sont propres à chaque binôme : changer de binôme ne transfère rien.</p>';};
+
+/* ========== Écran : catalogue par familles ========== */
+SCREENS.families=()=>{const k=cur.pairKey;
+return '<h2>Nos défis — '+esc(k)+'</h2><p class="mu">Quatre familles indépendantes. Chaque famille démarre au Bronze. Changer de famille ne fait rien perdre.</p>'+
+FAM.map(f=>'<div class="card fam"><h3>'+f.id+' · '+esc(f.name)+'</h3><div class="lv">'+LV.map(l=>{const id=f.id+'-'+l,s=chState(k,id),p=peekProg(k,id),lk=s.k==='verrouille',un=UI.justUnlocked===id;
+ return '<button class="lvt '+(lk?'locked':'')+(un?' unlock':'')+'" data-act="sheet" data-arg="'+id+'" style="border-color:'+LVC[l]+'"><span class="row" style="gap:6px"><b style="color:'+LVC[l]+'">'+LVN[l]+'</b>'+(lk?ICON.lock:(un?ICON.lock:(s.k==='valide'?ICON.check:ICON.open)))+'</span><span class="chip '+s.c+'">'+esc(s.t)+'</span>'+(lk?'<small>'+esc(prereqText(id))+'</small>':(s.k==='valide'?'':'<small>'+(p&&p.requested?'En attente du professeur':'Série '+(p?p.series:0)+'/2')+'</small>'))+'</button>';}).join('')+'</div></div>').join('')+
+'<div class="row"><button data-act="go" data-arg="select">Changer de binôme</button>'+(cur.cid?'<button data-act="go" data-arg="bilan">Bilan du défi en cours</button>':'')+'</div>';};
+AFTER.families=()=>{if(UI.justUnlocked)setTimeout(()=>{UI.justUnlocked=null;},2500);};
+
+/* ========== Écran : fiche défi ========== */
+SCREENS.sheet=cid=>{cid=cid||cur.cid;const ch=CH[cid];if(!ch)return '<p>Défi introuvable.</p>';
+const k=cur.pairKey,can=k&&canStartChallenge(k,cid),chosen=cur.cid===cid&&cur.cycle,a=curAtt();
+let act='';
+if(!k)act='<p class="wa">Choisissez un groupe et un binôme dans « Entraînement » pour lancer un essai.</p><button class="p" data-act="home" data-arg="training">Aller à l’entraînement</button>';
+else if(!can)act='<p class="wa">'+ICON.lock.replace('class="lk"','class="lk" style="display:inline;vertical-align:-4px"')+' Niveau verrouillé. '+esc(prereqText(cid))+'.</p><p class="mu">Aperçu pédagogique uniquement : aucun essai ne peut être lancé à ce niveau.</p>';
+else if(!chosen)act='<button class="p" data-act="choose" data-arg="'+cid+'">Choisir ce défi</button>';
+else{
+ if(a&&!a.done)act='<button class="p" data-act="resume">Reprendre l’essai '+a.n+'</button>';
+ else act='<button class="p" data-act="startAtt" data-arg="video">'+ICON.cam+' Me filmer</button><button data-act="startAtt" data-arg="nofilm">'+ICON.eye+' Essai sans filmage</button>';
+ act+='<button data-act="go" data-arg="bilan">Bilan du défi</button>';
+}
+return '<div class="hero"><div><span class="chip" style="border-color:'+LVC[ch.lvl]+';color:'+LVC[ch.lvl]+'">'+ch.id+' · '+LVN[ch.lvl]+'</span><h2 style="margin-top:8px">'+esc(ch.name)+'</h2><p>'+esc(ch.goal)+'</p><div class="row" style="margin-top:10px">'+act+'</div></div>'+chSVG(ch)+'</div>'+
+'<div class="g2" style="margin-top:14px"><div class="card"><h3>Montage</h3><p>'+esc(ch.setup)+'</p><h3>Tenue</h3><p>'+esc(ch.hold)+'</p><h3>Retour</h3><p>'+esc(ch.ret)+'</p></div>'+
+'<div class="card"><h3>Critères de réussite</h3><ul><li>Appuis fixes</li><li>Posture contrôlée</li><li>Tenue d’au moins 3 s</li><li>Coordination adaptée</li><li><b>'+esc(ch.spec)+'</b></li></ul><h3>Sécurité</h3><p>'+esc(SAFE)+(ch.extra?' '+esc(ch.extra):'')+'</p></div></div>'+
+(can?'<div class="card"><h3>Régulations toujours possibles</h3><p>Réduire l’amplitude · revenir à la position de départ · signal commun « prêts, ensemble, fixe » · revenir au niveau précédent sans perdre ses validations.</p></div>':'')+
+'<p class="note">Schémas indicatifs : ils ne remplacent pas la démonstration de l’enseignant. Aucun conseil automatique ne vaut validation de sécurité.</p>';};
+
+/* ========== Démarrage d'un essai ========== */
+async function choose(cid){
+  if(!canStartChallenge(cur.pairKey,cid))return toast('Niveau verrouillé.');
+  const a=curAtt();
+  if(cur.cycle&&cur.cycle.cid!==cid&&(cycleHasVideo()||(a&&!a.done))){
+    if(!await confirmBox('Changer de défi : l’essai en cours est abandonné et les vidéos du défi précédent sont supprimées. Les niveaux acquis sont conservés.','Changer de défi'))return;
+  }
+  if(!cur.cycle||cur.cycle.cid!==cid){dropCycle();cur.cid=cid;cur.cycle={cid,atts:[]};}
+  render();
+}
+async function startAtt(mode){
+  const cid=cur.cid;
+  if(!cur.cycle||!canStartChallenge(cur.pairKey,cid))return toast('Ce défi n’est pas accessible.');
+  const a=curAtt();if(a&&!a.done){toast('Terminez d’abord l’essai en cours.');return resume();}
+  if(cur.cycle.atts.length>=2){
+    if(cycleHasVideo()&&!await confirmBox('Nouveau cycle d’essais : les deux vidéos précédentes vont être supprimées (les résultats synthétiques sont conservés).','Nouveau cycle'))return;
+    dropCycle();cur.cycle={cid,atts:[]};
+  }
+  const n=cur.cycle.atts.length+1;
+  const att={id:rid()+rid(),cid,n,mode,stage:'capture',captured:false,feelLocked:false,obsLocked:false,confronted:false,done:false,video:null,m:null};
+  if(n>1){const pa=cur.cycle.atts[n-2];att.prevCorr=pa&&pa.correction||null;}
+  cur.cycle.atts.push(att);
+  if(mode==='nofilm'){att.captured=true;att.stage='feel';go('feel');}else go('capture');
+}
+
+/* ========== Écran : capture vidéo ========== */
+function pickMime(){if(!window.MediaRecorder)return null;const c=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];for(const m of c){try{if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m;}catch(e){}}return '';}
+UI.dur=7;
+SCREENS.capture=()=>{const a=curAtt(),ch=CH[a.cid];
+return '<h2>Essai '+a.n+' — Capture</h2><p class="mu">'+esc(chName(a.cid))+'</p>'+
+'<div class="g2"><div><div class="vwrap" id="camWrap">'+(DEMO?'<canvas id="demoCv" width="480" height="330"></canvas>':'<video id="cam" playsinline muted autoplay></video>')+'<div class="cd" id="cd"></div></div>'+
+'<div class="bar" style="margin-top:8px"><i id="recBar"></i></div><p id="camMsg" class="mu">'+(DEMO?'Vidéo synthétique : deux silhouettes animées (fictif).':'Appuyez sur « Activer la caméra ». La caméra arrière est demandée.')+'</p></div>'+
+'<div class="card"><h3>Avant de filmer</h3><ul><li>iPad fixe (support, banc), pas tenu à la main</li><li>Même distance et même cadrage pour les deux essais</li><li>Les deux corps entiers visibles, de profil</li><li>Tapis et dispositif de sécurité en place</li></ul>'+
+'<div class="q">Durée</div><div class="opts">'+[6,7,8].map(d=>'<button class="'+(UI.dur===d?'sel':'')+'" data-act="dur" data-arg="'+d+'">'+d+' s</button>').join('')+'</div>'+
+'<div class="row" style="margin-top:14px">'+(DEMO?'':'<button data-act="camOn">'+ICON.cam+' Activer la caméra</button>')+'<button class="p" data-act="camRec">Enregistrer '+UI.dur+' s</button><button data-act="camCancel">Annuler</button></div>'+
+(DEMO?'':'<div class="row" style="margin-top:10px"><label class="btn" for="vidIn">'+ICON.file+' Importer une vidéo</label><input id="vidIn" type="file" accept="video/*" data-change="importVid" hidden></div>')+
+'<div class="row" style="margin-top:10px"><button data-act="toNofilm">Continuer sans filmage</button></div><p class="note">La vidéo reste sur cet iPad, sans transfert réseau. Elle sera masquée jusqu’à votre ressenti.</p></div></div>';};
+AFTER.capture=()=>{if(DEMO){const cv=$('#demoCv'),ctx=cv.getContext('2d'),a=curAtt(),t0=performance.now();const loop=()=>{drawDemo(ctx,((performance.now()-t0)/1000)%8,a.n,a.cid);DEMOANIM=requestAnimationFrame(loop);};loop();}};
+async function camOn(){
+  const msg=$('#camMsg');
+  if(!window.isSecureContext){msg.textContent='La caméra exige une page en HTTPS. Importez une vidéo ou continuez sans filmage.';return false;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='Caméra indisponible ici (aperçu intégré ou navigateur). Ouvrez la page dans Safari, importez une vidéo ou continuez sans filmage.';return false;}
+  try{stopStream();CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const v=$('#cam');if(!v){stopStream();return false;}v.srcObject=CAM.stream;try{await v.play();}catch(e){}
+    CAM.stream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(CAM.rec){camCancel(true);toast('Capture interrompue : la caméra s’est arrêtée.');}}));
+    msg.textContent='Caméra active. Cadrez les deux corps entiers puis « Enregistrer ».';return true;
+  }catch(e){const n=e&&e.name;msg.textContent=n==='NotAllowedError'?'Accès caméra refusé. Autorisez la caméra (Réglages › Safari › Caméra) ou importez une vidéo.':n==='NotFoundError'?'Aucune caméra trouvée. Importez une vidéo ou continuez sans filmage.':n==='NotReadableError'?'Caméra occupée par une autre application. Fermez-la et réessayez.':'Caméra indisponible ('+(n||'erreur')+'). Importez une vidéo ou continuez sans filmage.';return false;}
+}
+async function camRec(){
+  if(CAM.rec)return toast('Enregistrement déjà en cours.');
+  if(!window.MediaRecorder){$('#camMsg').textContent='Enregistrement non pris en charge ici. Importez une vidéo filmée avec l’appareil photo, ou continuez sans filmage.';return;}
+  let stream;
+  if(DEMO){const cv=$('#demoCv');if(!cv.captureStream){$('#camMsg').textContent='Ce navigateur ne peut pas enregistrer l’animation de démo : utilisez « Continuer sans filmage ».';return;}stream=cv.captureStream(30);}
+  else{if(!CAM.stream&&!await camOn())return;stream=CAM.stream;}
+  const cd=$('#cd');const mime=pickMime();
+  for(const n of [3,2,1]){cd.textContent=n;await sleep(800);if(screen!=='capture')return;}
+  cd.textContent='';
+  let rec;try{rec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){try{rec=new MediaRecorder(stream);}catch(e2){$('#camMsg').textContent='Impossible de démarrer l’enregistrement. Importez une vidéo.';return;}}
+  const chunks=[];CAM.rec=rec;
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  rec.onstop=()=>{CAM.rec=null;cancelAnimationFrame(CAM.raf);if(!DEMO)stopStream();const blob=new Blob(chunks,{type:rec.mimeType||mime||'video/mp4'});if(blob.size<1000){$('#camMsg').textContent='Enregistrement vide. Réessayez ou importez une vidéo.';return;}onCaptured(blob);};
+  if(DEMO){const a=curAtt(),t0=performance.now(),ctx=$('#demoCv').getContext('2d');cancelAnimationFrame(DEMOANIM);const loop=()=>{drawDemo(ctx,(performance.now()-t0)/1000,a.n,a.cid);DEMOANIM=requestAnimationFrame(loop);};loop();}
+  try{rec.start(250);}catch(e){CAM.rec=null;$('#camMsg').textContent='Enregistrement refusé par le navigateur. Importez une vidéo.';return;}
+  $('#camMsg').textContent='Enregistrement…';const t0=performance.now(),D=UI.dur*1000;
+  const tick=()=>{const p=Math.min(1,(performance.now()-t0)/D);const b=$('#recBar');if(b)b.style.width=(p*100)+'%';if(p<1)CAM.raf=requestAnimationFrame(tick);};tick();
+  CAM.timers.push(setTimeout(()=>{if(CAM.rec&&CAM.rec.state!=='inactive')CAM.rec.stop();},D));
+}
+function camCancel(silent){
+  CAM.timers.forEach(clearTimeout);CAM.timers=[];cancelAnimationFrame(CAM.raf);
+  if(CAM.rec){CAM.rec.onstop=null;CAM.rec.ondataavailable=null;try{CAM.rec.stop();}catch(e){}CAM.rec=null;}
+  if(!DEMO)stopStream();const b=$('#recBar');if(b)b.style.width='0';const cd=$('#cd');if(cd)cd.textContent='';
+  const m=$('#camMsg');if(m)m.textContent='Capture annulée. Caméra libérée.';if(!silent)toast('Capture annulée.');
+}
+async function prepVideo(v){
+  if(v.readyState<2)await new Promise(r=>{const t=setTimeout(r,7000);v.addEventListener('loadeddata',()=>{clearTimeout(t);r();},{once:true});v.addEventListener('error',()=>{clearTimeout(t);r();},{once:true});try{v.load();}catch(e){}});
+  if(v.readyState>=1&&!isFinite(v.duration)){await new Promise(r=>{const t=setTimeout(r,3000);const f=()=>{if(isFinite(v.duration)){clearTimeout(t);v.removeEventListener('durationchange',f);r();}};v.addEventListener('durationchange',f);try{v.currentTime=1e7;}catch(e){r();}});try{v.currentTime=0;}catch(e){}}
+  try{const p=v.play();if(p)await p;v.pause();}catch(e){}
+  return v.readyState>=2&&isFinite(v.duration);
+}
+async function onCaptured(blob){
+  const a=curAtt();if(!a)return;const url=URL.createObjectURL(blob);
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;
+  const ok=await prepVideo(v);const d=v.duration;v.removeAttribute('src');try{v.load();}catch(e){}
+  if(!ok){URL.revokeObjectURL(url);const m=$('#camMsg');if(m)m.textContent='Vidéo illisible sur cet appareil. Réessayez, importez une autre vidéo ou continuez sans filmage.';return;}
+  if(d<1){URL.revokeObjectURL(url);const m=$('#camMsg');if(m)m.textContent='Vidéo trop courte (moins d’1 s). Refilmez au moins 6 s.';return;}
+  if(curAtt()!==a||a.captured){URL.revokeObjectURL(url);return;}
+  a.video={url,dur:d};a.captured=true;a.stage='feel';stopStream();go('feel');
+}
+function importVid(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  if(!(f.type&&f.type.indexOf('video/')===0)&&!/\.(mov|mp4|m4v|webm)$/i.test(f.name||''))return toast('Ce fichier n’est pas une vidéo.');
+  if(f.size>600*1024*1024)return toast('Vidéo trop lourde (plus de 600 Mo).');
+  $('#camMsg').textContent='Lecture de la vidéo…';onCaptured(f);}
+
+/* ========== Démo : animation synthétique ========== */
+function drawDemo(ctx,t,variant,cid){
+  const W=480,H=330,S=1.5;const ch=CH[cid]||CH['F1-B'];const target=ch.pose||ch.seq[Math.floor(ch.seq.length/2)];
+  ctx.fillStyle='#16233f';ctx.fillRect(0,0,W,H);
+  for(let i=0;i<12;i++){ctx.fillStyle=i%2?'#1f3156':'#25395f';ctx.fillRect(i*40,0,40,200);}
+  ctx.fillStyle='#3b4f7a';for(let i=0;i<30;i++){ctx.fillRect((i*73)%W,(i*47)%190,6,6);}
+  ctx.fillStyle='#2f477f';ctx.fillRect(0,296,W,H-296);
+  let f=t<1?0:t<1.8?(t-1)/.8:t<5.2?1:t<6?1-(t-5.2)/.8:0;
+  const wob=variant===1?1:0.15;
+  const p={};for(const k in target)p[k]=typeof target[k]==='number'&&k!=='stag'&&k!=='marks'&&k!=='signal'?target[k]*f:target[k];
+  if(f>0)p.lean=(p.lean||0)+wob*2.2*Math.sin(t*7.5);
+  const P=figPts(p);
+  const dx=(f>0?wob*5*Math.sin(t*6.3):0), footShift=(variant===1&&t>3.4&&t<5.4)?6:0;
+  ['L','R'].forEach((k,ix)=>{const b=P[k],c=ix?'#ffd9a0':'#2ee6c8';const o=ix?-dx:dx;
+    const X=x=>x*S, Y=y=>y*S+0;
+    ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineJoin='round';
+    b.feet.forEach((fo,i)=>{const fx=fo[0]+(ix===0&&i===0?-footShift:0);ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(X(fx),Y(fo[1]));ctx.lineTo(X(b.knees[i][0]+o*.5),Y(b.knees[i][1]));ctx.lineTo(X(b.hip[0]+o),Y(b.hip[1]));ctx.stroke();});
+    ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(X(b.hip[0]+o),Y(b.hip[1]));ctx.lineTo(X(b.sh[0]+o),Y(b.sh[1]));ctx.stroke();
+    ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(X(b.sh[0]+o),Y(b.sh[1]));ctx.lineTo(X(160),Y(P.grip[1]));ctx.stroke();
+    ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(b.head[0]+o),Y(b.head[1]),15,0,7);ctx.fill();
+    const hx=X(b.hip[0]+o),hy=Y(b.hip[1]);for(let i=0;i<4;i++)for(let j=0;j<4;j++){ctx.fillStyle=(i+j)%2?'#000':'#fff';ctx.fillRect(hx-10+i*5,hy-10+j*5,5,5);}
+  });
+  ctx.fillStyle='#ffb547';ctx.font='bold 13px sans-serif';ctx.fillText('DÉMO — vidéo synthétique fictive',10,18);
+}
+
+/* ========== Écran 1 : notre ressenti ========== */
+const tmp=()=>{const a=curAtt();if(!UI.tmp[a.id])UI.tmp[a.id]={};return UI.tmp[a.id];};
+function opts(key,list,val){return '<div class="opts">'+list.map(o=>'<button class="'+(val===o[0]?(o[0]==='non'?'selA':'sel'):'')+'" data-act="setTmp" data-arg="'+key+'|'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div>';}
+SCREENS.feel=()=>{const a=curAtt(),t=tmp();
+if(a.feelLocked)return '<h2>Notre ressenti</h2><div class="card"><p>Ressenti enregistré et figé.</p><button class="p" data-act="go" data-arg="regard">Continuer : notre regard</button></div>';
+return '<h2>Écran 1 · Notre ressenti</h2><p class="mu">Essai '+a.n+' · '+esc(chName(a.cid))+'. Les deux pratiquants se concertent. '+(a.mode==='video'?'La vidéo reste masquée.':'Essai sans filmage.')+'</p>'+
+'<div class="card"><div class="q">Combien de temps avons-nous tenu ?</div>'+opts('hold',[['moins','Moins de 3 s'],['plus','Au moins 3 s'],['incertain','Incertain']],t.hold)+
+'<div class="q">Qu’est-ce qui a été le plus difficile ?</div>'+opts('diff',[['appuis','Appuis'],['bassin','Bassin'],['coordination','Coordination'],['aucune','Aucune'],['incertain','Incertain']],t.diff)+
+'<div class="row end" style="margin-top:16px"><button class="p" data-act="lockFeel">Valider notre ressenti</button></div></div><p class="note">« Incertain » est une réponse acceptée.</p>';};
+
+/* ========== Écran 2 : notre regard ========== */
+const YNI=[['oui','Oui'],['non','Non'],['incertain','Incertain']];
+SCREENS.regard=()=>{const a=curAtt(),t=tmp(),ch=CH[a.cid];
+if(a.obsLocked)return '<h2>Notre regard</h2><div class="card"><p>Observation enregistrée et figée.</p><button class="p" data-act="'+(a.mode==='video'?'go" data-arg="measure':'go" data-arg="confront')+'">Continuer</button></div>';
+return '<h2>Écran 2 · Notre regard</h2><p class="mu">L’observateur échange avec les pratiquants. '+(a.mode==='video'?'Vidéo brute : aucun résultat, aucun repère automatique.':'Observation directe de l’essai.')+'</p>'+
+'<div class="g2">'+(a.mode==='video'?'<div>'+playerHTML('rv')+'</div>':'')+
+'<div class="card"><div class="q">Pieds immobiles ?</div>'+opts('feet',YNI,t.feet)+'<div class="q">Bassin visuellement stable ?</div>'+opts('pelvis',YNI,t.pelvis)+
+'<div class="q">Départ et retour synchronisés ?</div>'+opts('sync',YNI,t.sync)+'<div class="q">Tenue d’au moins 3 s observée ?</div>'+opts('hold',YNI,t.hold)+
+'<div class="q">'+esc(ch.spec)+' ?</div>'+opts('spec',YNI,t.spec)+'</div></div>'+
+'<div class="card"><div class="q">Notre verrou prioritaire</div>'+opts('lock',[['appuis','Appuis'],['bassin','Bassin'],['coordination','Coordination'],['tenue','Tenue'],['aucun','Aucun'],['incertain','Incertain']],t.lock)+
+'<div class="q">Quel indice avez-vous vu ?</div>'+opts('clue',[['pied','Pied déplacé'],['bassin','Bassin mobile'],['depart','Départ décalé'],['tenue','Tenue interrompue'],['aucun','Aucun'],['incertain','Incertain']],t.clue)+
+'<div class="row end" style="margin-top:16px"><button class="p" data-act="lockObs">Valider notre diagnostic</button></div></div>';};
+AFTER.regard=()=>{const a=curAtt();if(a.mode==='video'&&!a.obsLocked)bindPlayer('rv',a.video.url);};
+
+/* ========== Lecteur vidéo ========== */
+const GRID='<svg class="gridov" viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#2ee6c8" stroke-opacity=".55" stroke-width=".3"><path d="M33.3 0V100M66.6 0V100M0 33.3H100M0 66.6H100"/><path d="M50 0V100" stroke="#ffb547" stroke-dasharray="2 2"/></g></svg>';
+function playerHTML(id){return '<div class="vwrap"><video id="'+id+'" playsinline muted preload="auto"></video><div id="'+id+'G" hidden>'+GRID+'</div></div>'+
+'<div class="ctl"><button data-act="pPlay" data-arg="'+id+'" aria-label="Lecture/pause" id="'+id+'P">'+ICON.play+'</button>'+
+'<button data-act="pStep" data-arg="'+id+'|-0.1">−0,1 s</button><button data-act="pStep" data-arg="'+id+'|0.1">+0,1 s</button>'+
+'<span class="tl" id="'+id+'T">0,0 / 0,0 s</span></div><input type="range" id="'+id+'S" data-pslider="'+id+'" min="0" max="1" step="0.01" value="0" aria-label="Position">'+
+'<div class="ctl">'+[1,.5,.25].map(r=>'<button data-act="pRate" data-arg="'+id+'|'+r+'" class="'+(r===1?'sel':'')+'" data-rate="'+id+'">'+fmt(r,r===1?0:(r===.5?1:2))+'×</button>').join('')+'<button data-act="pGrid" data-arg="'+id+'">Grille</button></div>'+
+'<p class="note">Avance/recul approximatif de 0,1 s : ce n’est pas un vrai image par image.</p>';}
+async function bindPlayer(id,url){const v=$('#'+id);if(!v||!url)return;v.src=url;
+  const upd=()=>{const T=$('#'+id+'T'),S=$('#'+id+'S');if(!T)return;const d=isFinite(v.duration)?v.duration:0;T.textContent=fmt(v.currentTime)+' / '+fmt(d)+' s';if(S&&!S._drag){S.max=d||1;S.value=v.currentTime;}};
+  v.addEventListener('timeupdate',upd);v.addEventListener('seeked',upd);v.addEventListener('loadedmetadata',upd);
+  v.addEventListener('play',()=>{const b=$('#'+id+'P');if(b)b.innerHTML=ICON.pause;});v.addEventListener('pause',()=>{const b=$('#'+id+'P');if(b)b.innerHTML=ICON.play;});
+  await prepVideo(v);upd();}
+function seek(v,t){return new Promise(res=>{const d=isFinite(v.duration)?v.duration:t+1;t=Math.max(0,Math.min(t,d-0.02));if(Math.abs(v.currentTime-t)<0.001&&v.readyState>=2)return res(true);
+  let done=false;const fin=ok=>{if(done)return;done=true;v.removeEventListener('seeked',f);clearTimeout(to);requestAnimationFrame(()=>setTimeout(()=>res(ok),30));};
+  const f=()=>fin(true);const to=setTimeout(()=>fin(false),2500);v.addEventListener('seeked',f);try{v.currentTime=t;}catch(e){fin(false);}});}
+
+/* ========== Révélation : Freeze & Trace (analyse assistée, sans IA) ========== */
+const MK={bassin:{n:'Bassin',c:'#2ee6c8'},appui:{n:'Appui (pied)',c:'#ffb547'}};
+function newM(dur){return {dur,tS:null,tE:null,A:null,B:null,W:0,H:0,vw:0,vh:0,alpha:.5,view:'mix',grid:false,guides:[],marks:{bassin:{a:null,b:null},appui:{a:null,b:null}},type:'bassin',on:'a',unit:'pct',err:''};}
+function waitEv(v,ev,ms){return new Promise(r=>{let d=false;const f=()=>{if(d)return;d=true;v.removeEventListener(ev,f);r();};v.addEventListener(ev,f);setTimeout(f,ms);});}
+async function settle(v){
+  if(v.readyState<1)await waitEv(v,'loadedmetadata',6000);
+  if(v.seeking){await waitEv(v,'seeked',4000);
+    await new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;r();}};if(v.requestVideoFrameCallback){try{v.requestVideoFrameCallback(f);}catch(e){}}setTimeout(f,350);});}
+  for(let i=0;i<40&&(v.readyState<2||v.seeking);i++)await sleep(100);
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+}
+function isBlank(c){try{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<d.length;i+=4*97)s+=d[i]+d[i+1]+d[i+2];return s===0;}catch(e){return false;}}
+async function grab(v){
+  v.pause();const t0=v.currentTime;await settle(v);
+  if(Math.abs(v.currentTime-t0)>0.05){try{v.currentTime=t0;}catch(e){}await settle(v);}
+  if(v.readyState<2){const t=v.currentTime;try{await v.play();}catch(e){}v.pause();try{v.currentTime=t;}catch(e){}await settle(v);}
+  if(!(v.videoWidth>0)||v.readyState<2)throw 'Vidéo pas encore prête : lancez la lecture une seconde, mettez en pause, puis réessayez.';
+  const W=Math.min(1280,v.videoWidth),H=Math.round(W*v.videoHeight/v.videoWidth);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(v,0,0,W,H);
+  if(isBlank(c)){const t=v.currentTime;try{await v.play();}catch(e){}v.pause();try{v.currentTime=t;}catch(e){}await settle(v);x.drawImage(v,0,0,W,H);
+    if(isBlank(c))throw 'Image non extraite (écran noir). Relancez la lecture, mettez en pause, puis réessayez.';}
+  return {c,t:v.currentTime,W,H,vw:v.videoWidth,vh:v.videoHeight};
+}
+function setImg(m,which,g){m[which]=g;if(!m.W){m.W=g.W;m.H=g.H;m.vw=g.vw;m.vh=g.vh;}}
+SCREENS.measure=()=>{const a=curAtt();if(!a.m||a.m.step)a.m=newM(a.video.dur);
+return '<h2>Révélation · Freeze &amp; Trace</h2><p class="mu">Votre diagnostic est figé. Outils facultatifs : une durée, deux images et un repère suffisent.</p>'+
+'<div class="g2"><div>'+playerHTML('mv')+'</div><div class="card"><h3>1. Chronomètre vidéo</h3><p>Lisez la vidéo et touchez au bon moment. La vidéo se met en pause : ajustez avec ±0,1 s puis retouchez si besoin.</p>'+
+'<div class="row"><button class="p" data-act="chrS">Début de la stabilité</button><button class="a" data-act="chrE">Fin de la stabilité</button></div><div id="chrono"></div>'+
+'<p class="note">La durée est calculée à partir des instants que vous avez choisis (horodatage réel de la vidéo). Ce n’est pas une détection automatique de la stabilité.</p>'+
+'<h3 style="margin-top:12px">2. Images à comparer</h3><p class="mu">Début = image A, fin = image B. Vous pouvez aussi choisir chaque image à part, vidéo en pause.</p><div class="row"><button data-act="imgAB" data-arg="A">Image A ici</button><button data-act="imgAB" data-arg="B">Image B ici</button></div></div></div>'+
+'<div id="ftZone"></div><div class="row end"><button class="p" data-act="toConfront">Confrontons nos observations</button></div>';};
+AFTER.measure=()=>{const a=curAtt();bindPlayer('mv',a.video.url);renderChrono();renderFT();};
+function renderChrono(){const a=curAtt(),m=a&&a.m,el=$('#chrono');if(!el||!m)return;const ms=measureSummary(a);
+  el.innerHTML='<p style="margin-top:10px">Début : <b>'+(m.tS!=null?fmt(m.tS,2)+' s':'—')+'</b> · Fin : <b>'+(m.tE!=null?fmt(m.tE,2)+' s':'—')+'</b></p>'+
+  (ms.holdSec!=null?'<p style="font-size:22px">Durée de maintien identifiée : <b class="'+(ms.holdSec>=3?'ok':'wa')+'">'+fmt(ms.holdSec,1)+' s</b> '+(ms.holdSec>=3?'(objectif 3 s atteint)':'(objectif : 3 s)')+'</p>':'')+(m.err?'<p class="ko">'+esc(m.err)+'</p>':'');}
+function markDist(m,k){const q=m.marks[k];if(!q.a||!q.b||!m.H)return null;const d=Math.hypot(q.a.x-q.b.x,q.a.y-q.b.y);return {pct:d/m.H*100,px:d*(m.vw/m.W)};}
+function renderFT(){const a=curAtt(),m=a&&a.m,z=$('#ftZone');if(!z||!m)return;
+  if(!m.A&&!m.B){z.innerHTML='<div class="card"><h3>3. Superposition et repères</h3><p class="mu">Choisissez une image A et une image B pour les superposer.</p></div>';return;}
+  const b=(act,arg,lab,on,cl)=>'<button class="'+(on?'sel':'')+(cl?' '+cl:'')+'" data-act="'+act+'" data-arg="'+arg+'">'+lab+'</button>';
+  const tgt=m.view==='A'?'a':m.view==='B'?'b':m.on;
+  z.innerHTML='<div class="card"><h3>3. Superposition et repères (facultatif)</h3><div class="g2"><div><div class="vwrap"><canvas id="ft" style="touch-action:none;cursor:crosshair" aria-label="Superposition des images A et B"></canvas></div>'+
+  '<p class="mu" style="margin-top:6px">Touchez pour placer le repère <b style="color:'+MK[m.type].c+'">'+MK[m.type].n+'</b> sur l’image <b>'+tgt.toUpperCase()+'</b>. Faites glisser le repère ou une ligne pour ajuster ; touchez ailleurs pour le replacer.</p></div><div>'+
+  '<div class="q">Vue</div><div class="opts">'+b('ftView','A','Image A',m.view==='A')+b('ftView','mix','Superposition',m.view==='mix')+b('ftView','B','Image B',m.view==='B')+'</div>'+
+  (m.view==='mix'&&m.A&&m.B?'<label class="q" for="ftAlpha" style="display:block">Transparence de l’image B</label><input type="range" id="ftAlpha" data-ftalpha="1" min="0" max="1" step="0.05" value="'+m.alpha+'">':'')+
+  '<div class="q">Tracés</div><div class="opts">'+b('ftGrid','1','Quadrillage',m.grid)+b('ftLine','h','+ Horizontale',false)+b('ftLine','v','+ Verticale',false)+(m.guides.length?b('ftLine','clear','Effacer les lignes',false):'')+'</div>'+
+  '<div class="q">Repère</div><div class="opts">'+b('ftType','bassin','Bassin',m.type==='bassin')+b('ftType','appui','Appui',m.type==='appui')+'</div>'+
+  (m.view==='mix'?'<div class="q">Placer sur</div><div class="opts">'+b('ftOn','a','Image A',m.on==='a')+b('ftOn','b','Image B',m.on==='b')+'</div>':'')+
+  '<div class="opts" style="margin-top:8px">'+b('ftDel',m.type,'Supprimer le repère '+MK[m.type].n.toLowerCase(),false)+'</div>'+
+  '<div class="q">Unité</div><div class="opts">'+b('ftUnit','pct','% de la hauteur',m.unit==='pct')+b('ftUnit','px','Pixels',m.unit==='px')+'</div>'+
+  '<div id="ftRes" style="margin-top:12px"></div></div></div></div>';
+  bindFT();drawFT();renderRes();}
+function renderRes(){const a=curAtt(),m=a.m,el=$('#ftRes');if(!el)return;let h='';
+  ['bassin','appui'].forEach(k=>{const d=markDist(m,k);const q=m.marks[k];
+    if(d)h+='<p><b style="color:'+MK[k].c+'">'+MK[k].n+'</b> : déplacement apparent entre A et B = <b>'+(m.unit==='pct'?fmt(d.pct,1)+' % de la hauteur':Math.round(d.px)+' px')+'</b> · lecture indicative : '+clsTxt(cls(d.pct))+'</p>';
+    else if(q.a||q.b)h+='<p class="mu">'+MK[k].n+' : placez le repère correspondant sur l’image '+(q.a?'B':'A')+'.</p>';});
+  el.innerHTML=(h||'<p class="mu">Aucun repère posé : la mesure de déplacement reste facultative.</p>')+'<p class="note">Déplacement apparent dans l’image 2D (plan de la caméra), entre deux instants choisis. Ce n’est pas une mesure biomécanique en trois dimensions. Seuils indicatifs du professeur : stable &lt; '+fmt(st().settings.stable)+' %, mobile &gt; '+fmt(st().settings.mobile)+' %.</p>';}
+function drawOverlay(c,m,o){o=o||{};if(!c||!m.W)return;c.width=m.W;c.height=m.H;const x=c.getContext('2d'),W=m.W,H=m.H,view=o.view||m.view;
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
+  if(view!=='B'&&m.A){x.globalAlpha=1;x.drawImage(m.A.c,0,0,W,H);}
+  if(view!=='A'&&m.B){x.globalAlpha=(view==='B'||!m.A)?1:m.alpha;x.drawImage(m.B.c,0,0,W,H);}
+  x.globalAlpha=1;
+  if(m.grid&&!o.noTools){x.strokeStyle='rgba(46,230,200,.35)';x.lineWidth=1;for(let i=1;i<10;i++){x.beginPath();x.moveTo(W*i/10,0);x.lineTo(W*i/10,H);x.moveTo(0,H*i/10);x.lineTo(W,H*i/10);x.stroke();}}
+  if(!o.noTools)m.guides.forEach(g=>{x.save();x.strokeStyle='#fff';x.lineWidth=Math.max(2,W/400);x.setLineDash([12,8]);x.beginPath();if(g.o==='h'){x.moveTo(0,g.p*H);x.lineTo(W,g.p*H);}else{x.moveTo(g.p*W,0);x.lineTo(g.p*W,H);}x.stroke();x.restore();
+    x.fillStyle='#fff';const hx=g.o==='h'?W-18:g.p*W,hy=g.o==='h'?g.p*H:18;x.beginPath();x.arc(hx,hy,Math.max(8,W/90),0,7);x.fill();});
+  const r=Math.max(8,W/70);x.font='bold '+Math.round(r*1.2)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';
+  ['bassin','appui'].forEach(k=>{const q=m.marks[k],c0=MK[k].c;
+    if(q.a&&q.b){x.save();x.strokeStyle=c0;x.lineWidth=Math.max(2,W/320);x.beginPath();x.moveTo(q.a.x,q.a.y);x.lineTo(q.b.x,q.b.y);x.stroke();x.restore();}
+    if(q.a){x.fillStyle=c0;x.strokeStyle='#000';x.lineWidth=3;x.beginPath();x.arc(q.a.x,q.a.y,r,0,7);x.fill();x.stroke();x.fillStyle='#000';x.fillText('A',q.a.x,q.a.y+1);}
+    if(q.b){x.strokeStyle='#000';x.lineWidth=6;x.beginPath();x.arc(q.b.x,q.b.y,r,0,7);x.stroke();x.strokeStyle=c0;x.lineWidth=3;x.stroke();x.fillStyle=c0;x.fillText('B',q.b.x,q.b.y+1);}});}
+function drawFT(){const a=curAtt();drawOverlay($('#ft'),a.m);}
+let DRAG=null;
+function bindFT(){const c=$('#ft');if(!c)return;
+  const pos=e=>{const r=c.getBoundingClientRect(),m=curAtt().m;return {x:(e.clientX-r.left)/r.width*m.W,y:(e.clientY-r.top)/r.height*m.H,s:m.W/r.width};};
+  c.addEventListener('pointerdown',e=>{const m=curAtt().m,p=pos(e),tgt=m.view==='A'?'a':m.view==='B'?'b':m.on;
+    if((tgt==='a'&&!m.A)||(tgt==='b'&&!m.B)){toast('Choisissez d’abord l’image '+tgt.toUpperCase()+'.');return;}
+    const place=()=>{m.marks[m.type][tgt]={x:p.x,y:p.y};
+      if(m.view==='mix'&&tgt==='a'&&!m.marks[m.type].b&&m.B){m.on='b';renderFT();return true;}
+      if(m.view==='A'&&!m.marks[m.type].b&&m.B)toast('Repère A posé. Affichez l’image B (ou la superposition) pour poser le repère correspondant.');
+      drawFT();renderRes();return true;};
+    if(!m.marks[m.type][tgt]){place();return;}
+    let best=null,bd=26*p.s;['bassin','appui'].forEach(k=>{const q=m.marks[k][tgt];if(q){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best={k,w:tgt};}}});
+    if(best)DRAG={t:'m',k:best.k,w:best.w};
+    else{const gi=m.guides.findIndex(g=>g.o==='h'?Math.abs(g.p*m.H-p.y)<16*p.s:Math.abs(g.p*m.W-p.x)<16*p.s);
+      if(gi>=0)DRAG={t:'g',i:gi};else{place();return;}}
+    try{c.setPointerCapture(e.pointerId);}catch(er){}e.preventDefault();});
+  c.addEventListener('pointermove',e=>{if(!DRAG)return;const m=curAtt().m,p=pos(e);
+    if(DRAG.t==='m')m.marks[DRAG.k][DRAG.w]={x:Math.max(0,Math.min(m.W,p.x)),y:Math.max(0,Math.min(m.H,p.y))};
+    else{const g=m.guides[DRAG.i];g.p=Math.max(0,Math.min(1,g.o==='h'?p.y/m.H:p.x/m.W));}
+    drawFT();if(DRAG.t==='m')renderRes();});
+  const end=()=>{DRAG=null;};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);}
+const cls=v=>{const S=st().settings;return v<S.stable?'stable':v>S.mobile?'mobile':'intermediaire';};
+const clsTxt=c=>({stable:'stable',mobile:'mobile',intermediaire:'intermédiaire'})[c]||c;
+function measureSummary(a){const m=a&&a.m;if(!m||m.step)return {quality:'none'};
+  const hold=(m.tS!=null&&m.tE!=null&&m.tE>m.tS)?m.tE-m.tS:null;const pb=markDist(m,'bassin'),pa=markDist(m,'appui');
+  if(hold==null&&!pb&&!pa)return {quality:'none'};
+  return {quality:'ok',method:'freeze',holdSec:hold,tS:m.tS,tE:m.tE,pelvisPct:pb?pb.pct:null,pelvisPx:pb?pb.px:null,feetPct:pa?pa.pct:null,feetPx:pa?pa.px:null,cls:pb?cls(pb.pct):null};}
+
+/* ========== Écran 3 : confrontation ========== */
+const feelFor=(a,x)=>{const d=a.feel.diff;return d===x?'non':d==='aucune'?'oui':d==='incertain'?'incertain':'—';};
+const vidScale=c=>c==='stable'?'oui':c==='mobile'?'non':c==='intermediaire'?'incertain':null;
+function cmp(x,y){if(!['oui','non'].includes(x)||!['oui','non'].includes(y))return 'nc';return x===y?'accord':'ecart';}
+function confrontRows(a){const ms=a.mode==='video'?measureSummary(a):{quality:'none'};const o=a.obs;
+ const vidPelvis=ms.pelvisPct!=null?{v:vidScale(ms.cls),t:clsTxt(ms.cls)+' ('+fmt(ms.pelvisPct)+' % de la hauteur)'}:{v:null,t:'non mesuré'};
+ const vidFeet=ms.feetPct!=null?{v:vidScale(cls(ms.feetPct)),t:clsTxt(cls(ms.feetPct))+' ('+fmt(ms.feetPct)+' % de la hauteur)'}:{v:null,t:'non mesuré'};
+ const vidHold=ms.holdSec!=null?{v:ms.holdSec>=3?'oui':'non',t:fmt(ms.holdSec,1)+' s (instants choisis par vous)'}:{v:null,t:'non mesuré'};
+ const hold=a.feel.hold==='plus'?'oui':a.feel.hold==='moins'?'non':'incertain';
+ return [
+  {k:'appuis',l:'Appuis fixes',f:feelFor(a,'appuis'),o:o.feet,vd:vidFeet},
+  {k:'bassin',l:'Bassin / posture',f:feelFor(a,'bassin'),o:o.pelvis,vd:vidPelvis},
+  {k:'coord',l:'Coordination',f:feelFor(a,'coordination'),o:o.sync,vd:{v:null,t:'non mesuré'}},
+  {k:'tenue',l:'Tenue ≥ 3 s',f:hold,o:o.hold,vd:vidHold}
+ ].map(r=>Object.assign(r,{fo:cmp(r.f,r.o),ov:cmp(r.o,r.vd.v)}));}
+const valTxt=v=>({oui:'OK',non:'À travailler',incertain:'Incertain','—':'Non signalé'})[v]||v;
+const stTxt=s=>s==='accord'?'<span class="st-accord">Accord</span>':s==='ecart'?'<span class="st-ecart">Écart</span>':'<span class="st-nc">Non comparable</span>';
+const PRI={appuis:{t:'Stabiliser les appuis',a:'Réduisez l’inclinaison et posez les pieds sur des repères au sol.'},bassin:{t:'Contrôler le bassin',a:'Réduisez l’amplitude, grandissez-vous et maintenez la posture.'},coord:{t:'Partir et revenir ensemble',a:'Utilisez le signal « prêts, ensemble, fixe » et répétez les départs/retours.'},tenue:{t:'Tenir 3 secondes',a:'Revenez à une variante simplifiée (niveau Bronze) et comptez ensemble.'},specifique:{t:'Réussir le critère du défi',a:'Revenez au niveau précédent ou réduisez l’amplitude, sans perdre vos validations.'},relecture:{t:'Mieux observer',a:'Relisez la vidéo au ralenti ou refaites l’essai avec un observateur placé de profil.'},consolider:{t:'Confirmer la réussite',a:'Refaites l’essai à l’identique pour confirmer.'}};
+function priorityOf(a){const o=a.obs,mp={appuis:'appuis',bassin:'bassin',coordination:'coord',tenue:'tenue'};
+ if(mp[o.lock])return mp[o.lock];if(o.feet==='non')return 'appuis';if(o.pelvis==='non')return 'bassin';if(o.sync==='non')return 'coord';if(o.hold==='non')return 'tenue';if(o.spec==='non')return 'specifique';
+ const ms=a.mode==='video'?measureSummary(a):{};if(ms.feetPct!=null&&cls(ms.feetPct)==='mobile')return 'appuis';if(ms.cls==='mobile')return 'bassin';if(ms.holdSec!=null&&ms.holdSec<3)return 'tenue';
+ if([o.feet,o.pelvis,o.sync,o.hold,o.spec].includes('incertain')||o.lock==='incertain')return 'relecture';return 'consolider';}
+SCREENS.confront=()=>{const a=curAtt(),rows=confrontRows(a),pk=priorityOf(a),P=PRI[pk],ms=a.mode==='video'?measureSummary(a):{quality:'none'};
+return '<h2>Écran 3 · Confrontons nos observations</h2><p class="mu">On compare uniquement ce qui est comparable. Un écart n’est pas une faute : c’est une piste pour mieux voir.</p>'+
+'<div class="card pri"><span class="badge am">Notre priorité</span><h2 style="margin-top:8px">'+esc(P.t)+'</h2><p style="font-size:19px">'+esc(P.a)+'</p></div>'+
+'<div class="card scroll"><table><thead><tr><th>Critère</th><th>Notre ressenti</th><th>Notre observation</th><th>Indice vidéo</th><th>Ressenti ↔ observation</th><th>Observation ↔ vidéo</th></tr></thead><tbody>'+
+rows.map(r=>'<tr><td><b>'+r.l+'</b></td><td>'+valTxt(r.f)+'</td><td>'+valTxt(r.o)+'</td><td>'+esc(r.vd.t)+'</td><td>'+stTxt(r.fo)+'</td><td>'+stTxt(r.ov)+'</td></tr>').join('')+'</tbody></table>'+
+'</div>'+(rows.some(r=>r.fo==='ecart'||r.ov==='ecart')?'<div class="card" style="border-color:var(--am)"><h3 class="wa">Divergence</h3><p>Vos réponses et l’indice ne disent pas la même chose. Revoyez la vidéo ensemble et discutez : votre jugement n’est pas considéré comme faux, la mesure dépend des images et des repères choisis.</p>'+(a.mode==='video'&&a.video&&a.video.url?'<button data-act="go" data-arg="measure">Revoir la vidéo</button>':'')+'</div>':'')+
+(a.m&&(a.m.A||a.m.B)?'<div class="card"><h3>Ce qui étaye l’indice vidéo</h3><div class="vwrap" style="max-width:560px"><canvas id="csnap"></canvas></div></div>':'')+
+'<details class="card"><summary>Détails et limites</summary><p>Indice de votre observation : '+esc(({pied:'pied déplacé',bassin:'bassin mobile',depart:'départ décalé',tenue:'tenue interrompue',aucun:'aucun',incertain:'incertain'})[a.obs.clue])+'. Verrou choisi : '+esc(a.obs.lock)+'.</p><p>Les repères mesurent un déplacement apparent en 2D entre deux images choisies ; ils ne confirment ni la coordination, ni le gainage. La durée provient des instants que vous avez sélectionnés, pas d’une détection automatique.</p></details>'+
+'<div class="row end">'+(a.mode==='video'&&a.video&&a.video.url?'<button data-act="go" data-arg="measure">Relire / corriger un repère</button>':'')+'<button class="p" data-act="toDefi">Notre prochain défi</button></div>';};
+AFTER.confront=()=>{const a=curAtt(),c=$('#csnap');if(c&&a.m)drawOverlay(c,a.m,{noTools:true});};
+
+/* ========== Écran 4 : notre prochain défi ========== */
+const CORR={
+ appuis:[{id:'incl',t:'Réduire l’inclinaison',d:'Pencher moins : les pieds restent fixes plus facilement.',w:'Le pied bouge quand la tension dépasse ce que les appuis tiennent.',pose:{lean:5,marks:1}},{id:'marks',t:'Repères au sol',d:'Pieds posés sur des marques plates avant la tension.',pose:{lean:8,marks:1}}],
+ bassin:[{id:'ampl',t:'Réduire l’amplitude',d:'Inclinaison ou flexion plus faible, le temps de stabiliser.',w:'Un bassin mobile signale une amplitude encore trop grande pour le contrôle actuel.',pose:{lean:5}},{id:'grand',t:'Se grandir et gainer',d:'Tête, épaules, bassin alignés ; regard sur le partenaire.',pose:{lean:8}}],
+ coord:[{id:'signal',t:'Signal « prêts, ensemble, fixe »',d:'Un partenaire annonce, les deux partent et reviennent au mot.',w:'Un signal commun aligne les départs et les retours.',pose:{lean:8,signal:1}},{id:'rep',t:'Répéter départs et retours lents',d:'5 entrées/sorties lentes sans tenir, puis avec tenue.',pose:{lean:4}}],
+ tenue:[{id:'bronze',t:'Variante simplifiée / Bronze',d:'Même famille, niveau plus simple, tenue de 3 s.',w:'Mieux vaut 3 s maîtrisées à faible amplitude qu’une tenue interrompue.',pose:{lean:5}},{id:'count',t:'Compter « 1-2-3 » ensemble',d:'Compter à voix haute pendant la tenue.',pose:{lean:8}}],
+ specifique:[{id:'prev',t:'Revenir au niveau précédent',d:'Sans perdre vos validations, puis revenir au défi.',w:'Le critère du défi s’appuie sur la maîtrise du niveau précédent.',pose:{lean:5}},{id:'ampl',t:'Réduire l’amplitude',d:'Même défi, amplitude plus faible.',pose:{lean:5}}],
+ relecture:[{id:'relire',t:'Relire / mieux observer',d:'Ralenti 0,25×, observateur placé de profil, un critère à la fois.',w:'Vos réponses étaient incertaines : mieux voir avant de corriger.',pose:{lean:8}},{id:'refaire',t:'Refaire l’essai à l’identique',d:'Même montage, observateur concentré sur les pieds puis le bassin.',pose:{lean:8}}],
+ consolider:[{id:'same',t:'Refaire à l’identique',d:'Confirmer la réussite au même niveau.',w:'Deux réussites consécutives sont nécessaires pour demander la validation.',pose:{lean:8}},{id:'other',t:'Varier : autre famille',d:'Pratiquer une autre famille au niveau déjà accessible.',pose:{lean:6,stag:1}}]};
+const MEMO_OF={appuis:0,bassin:1,tenue:1,specifique:1,relecture:1,consolider:1,coord:2};
+function resHTML(a,pk){const ch=CH[a.cid],mi=MEMO_OF[pk]!=null?MEMO_OF[pk]:1,prev=ch.idx>0?ch.fam+'-'+LV[ch.idx-1]:null,next=ch.idx<3?ch.fam+'-'+LV[ch.idx+1]:null;
+ return '<h3 style="margin-top:12px">Ressources</h3><div class="row"><button data-act="memoGo" data-arg="'+mi+'">'+ICON.play+' Mémo animé</button><button data-act="sheet" data-arg="'+a.cid+'">Fiche et illustration du défi</button></div>'+
+ '<p style="margin-top:8px"><b>Situation de remédiation :</b> '+esc(MEMOS[mi].ex)+'</p>'+
+ '<p><b>Simplifier :</b> '+(prev?'revenir à '+esc(chName(prev))+' (sans perdre vos validations), ou réduire l’amplitude.':'réduire l’inclinaison ou la flexion, garder la tenue de 3 s.')+'</p>'+
+ '<p><b>Complexifier :</b> '+(next?esc(chName(next))+', après validation du professeur.':'famille maîtrisée : consolider ou changer de famille, sans augmenter le risque.')+'</p>';}
+const corrById=(pk,id)=>(CORR[pk]||[]).find(c=>c.id===id);
+function resultTxt(r){return r==='success'?'Réussite observée':r==='fail'?'Point à travailler':r==='uncertain'?'Essai incertain':'Arrêt sécurité';}
+SCREENS.defi=()=>{const a=curAtt(),pk=a.priority||priorityOf(a),list=CORR[pk],t=tmp();const p=peekProg(cur.pairKey,a.cid);
+if(a.done){const c=corrById(a.pk||pk,a.correction);
+ let res='';if(a.result==='success')res='<p class="ok" style="font-size:20px">Réussite observée · '+dots(p.series)+'</p>';
+ else if(a.result==='uncertain')res='<p class="wa">Essai incertain : il ne compte pas comme réussite et la série repart à 0/2. Ce n’est pas un échec.</p>';
+ else if(a.result==='fail')res='<p class="wa">Point à travailler : la série repart à 0/2. Les niveaux acquis sont conservés.</p>';
+ else res='<p class="ko">Arrêt sécurité : aucune progression sur ce défi avant l’accord du professeur.</p>';
+ const n=cur.cycle.atts.length;
+ return '<h2>Notre prochain défi</h2><div class="g2"><div class="card rec"><span class="badge">Mémo</span><h3 style="margin-top:8px">'+esc(c?c.t:'—')+'</h3><p>'+esc(c?c.d:'')+'</p><div class="figbox">'+figSVG(c?c.pose:{lean:6},{caption:'Schéma indicatif'})+'</div>'+resHTML(a,pk)+'</div>'+
+ '<div class="card"><h3>Résultat de l’essai '+a.n+'</h3>'+res+(p&&p.series>=2&&!p.requested&&!p.danger?'<button class="a" data-act="reqVal">Demander la validation au professeur</button>':'')+(p&&p.requested?'<p class="wa"><b>En attente du professeur</b> : vous pouvez continuer à pratiquer.</p>':'')+
+ '<p class="mu" style="margin-top:10px">Pratiquez plusieurs fois sans filmer, puis revenez pour le prochain essai suivi.</p><div class="row" style="margin-top:10px">'+
+ (n<2?'<button class="p" data-act="startAtt" data-arg="video">'+ICON.cam+' Filmer l’essai 2</button><button data-act="startAtt" data-arg="nofilm">Essai 2 sans filmage</button>':'<button class="p" data-act="go" data-arg="compare">Comparer les deux essais</button>')+
+ '<button data-act="go" data-arg="bilan">Bilan</button></div></div></div>';}
+let h='<h2>Écran 4 · Notre prochain défi</h2>';
+if(a.n>1&&a.prevCorr&&!a.helped)h+='<div class="card"><div class="q">La correction choisie à l’essai précédent vous a-t-elle aidés ?</div>'+opts('helped',[['oui','Oui'],['unpeu','Un peu'],['non','Non'],['incertain','Incertain']],t.helped)+'<div class="row end" style="margin-top:10px"><button class="p" data-act="setHelped">Valider</button></div></div>';
+else h+='<p class="mu">Priorité : <b>'+esc(PRI[pk].t)+'</b>. Choisissez une correction sûre.</p><div class="g2">'+list.map((c,i)=>'<div class="card '+(i===0?'rec':'')+'">'+(i===0?'<span class="badge">Recommandée</span>':'')+'<h3 style="margin-top:8px">'+esc(c.t)+'</h3><p>'+esc(c.d)+'</p>'+(i===0?'<p class="mu">Pourquoi : '+esc(c.w)+'</p>':'')+'<div class="figbox" style="max-width:260px">'+figSVG(c.pose)+'</div><div class="row end" style="margin-top:10px"><button class="'+(i===0?'p':'')+'" data-act="pickCorr" data-arg="'+c.id+'">Choisir</button></div></div>').join('')+'</div>';
+return h;};
+
+/* ========== Enregistrement d'un essai (synthèse sans média) ========== */
+function obsResult(o){const v=[o.feet,o.pelvis,o.sync,o.hold,o.spec];if(v.every(x=>x==='oui'))return 'success';if(v.includes('non'))return 'fail';return 'uncertain';}
+function applyResult(key,cid,res){const p=prog(key,cid);p.last=res;
+ if(res==='success'){p.series=Math.min(2,p.series+1);}else{p.series=0;p.requested=false;if(res==='danger')p.danger=true;}}
+function finalize(a,res){
+ a.result=res||obsResult(a.obs);const ms=a.mode==='video'&&a.m?measureSummary(a):{quality:'none'};
+ const rows=a.obsLocked?confrontRows(a):[];
+ const syn={id:a.id,cid:a.cid,n:a.n,mode:a.mode,ts:Date.now(),feel:a.feel?Object.assign({},a.feel):null,obs:a.obs?Object.assign({},a.obs):null,
+  measure:{quality:ms.quality,method:ms.method||null,holdSec:ms.holdSec!=null?+ms.holdSec.toFixed(2):null,pelvisPct:ms.pelvisPct!=null?+ms.pelvisPct.toFixed(2):null,feetPct:ms.feetPct!=null?+ms.feetPct.toFixed(2):null,cls:ms.cls||null},
+  agree:rows.map(r=>({k:r.k,fo:r.fo,ov:r.ov})),priority:a.pk||null,correction:a.correction||null,helped:a.helped||null,result:a.result,counted:a.result!=='danger'};
+ const P=pairObj(cur.pairKey);P.attempts.push(syn);applyResult(cur.pairKey,a.cid,a.result);a.done=true;a.stage='done';save();}
+
+/* ========== Comparaison des deux essais ========== */
+SCREENS.compare=()=>{const A=cur.cycle.atts.filter(x=>x.done).slice(-2);const vids=A.every(x=>x.video&&x.video.url);
+let h='<h2>Comparer les deux essais</h2>';
+if(vids)h+='<div class="g2">'+A.map((x,i)=>'<div><p><b>Essai '+x.n+'</b></p><div class="vwrap"><video id="cv'+i+'" playsinline muted preload="auto"></video><div class="cvg" hidden>'+GRID+'</div></div></div>').join('')+'</div>'+
+ '<div class="ctl"><button class="p" data-act="cPlay" id="cPlayB">'+ICON.play+' Lecture commune</button>'+[1,.5,.25].map(r=>'<button data-act="cRate" data-arg="'+r+'">'+fmt(r,r===1?0:(r===.5?1:2))+'×</button>').join('')+'<button data-act="cGrid">Grille</button><span class="tl" id="cT">0,0 s</span></div><input type="range" id="cS" min="0" max="3" step="0.01" value="0" aria-label="Curseur commun">'+
+ '<p class="note">Synchronisation approximative, calée sur les instants « Début de la stabilité » (ou le début des vidéos).</p>';
+else h+='<p class="mu">Au moins un essai sans vidéo : comparaison des diagnostics uniquement.</p>';
+const ms=A.map(x=>x.mode==='video'&&x.m?measureSummary(x):{quality:'none'});
+const crit=o=>o?[o.feet,o.pelvis,o.sync,o.hold,o.spec].filter(v=>v==='oui').length:0;
+h+='<div class="card scroll"><table><thead><tr><th></th>'+A.map(x=>'<th>Essai '+x.n+'</th>').join('')+'</tr></thead><tbody>'+
+'<tr><td>Ressenti (tenue / difficulté)</td>'+A.map(x=>'<td>'+esc(({moins:'< 3 s',plus:'≥ 3 s',incertain:'incertain'})[x.feel.hold])+' / '+esc(x.feel.diff)+'</td>').join('')+'</tr>'+
+'<tr><td>Critères observés OK</td>'+A.map(x=>'<td>'+crit(x.obs)+'/5</td>').join('')+'</tr>'+
+'<tr><td>Verrou prioritaire</td>'+A.map(x=>'<td>'+esc(x.obs.lock)+'</td>').join('')+'</tr>'+
+'<tr><td>Durée de maintien identifiée</td>'+ms.map(m=>'<td>'+(m.holdSec!=null?fmt(m.holdSec,1)+' s':'non mesurée')+'</td>').join('')+'</tr>'+
+'<tr><td>Déplacement apparent bassin (A→B)</td>'+ms.map(m=>'<td>'+(m.pelvisPct!=null?fmt(m.pelvisPct)+' % · '+clsTxt(m.cls):'non mesuré')+'</td>').join('')+'</tr>'+
+'<tr><td>Déplacement apparent appui (A→B)</td>'+ms.map(m=>'<td>'+(m.feetPct!=null?fmt(m.feetPct)+' %':'non mesuré')+'</td>').join('')+'</tr>'+
+'<tr><td>Correction choisie</td>'+A.map(x=>{const c=corrById(x.pk,x.correction);return '<td>'+esc(c?c.t:'—')+'</td>';}).join('')+'</tr>'+
+'<tr><td>La correction a aidé ?</td>'+A.map(x=>'<td>'+esc(x.helped?({oui:'oui',unpeu:'un peu',non:'non',incertain:'incertain'})[x.helped]:'—')+'</td>').join('')+'</tr>'+
+'<tr><td>Résultat</td>'+A.map(x=>'<td>'+resultTxt(x.result)+'</td>').join('')+'</tr></tbody></table></div>';
+if(A.some(x=>x.m&&(x.m.A||x.m.B)))h+='<div class="card"><h3>Superpositions A/B des deux essais</h3><div class="g2">'+A.map((x,i)=>'<div><p><b>Essai '+x.n+'</b></p>'+(x.m&&(x.m.A||x.m.B)?'<div class="vwrap"><canvas id="snap'+i+'"></canvas></div>':'<p class="mu">Pas d’images choisies.</p>')+'</div>').join('')+'</div><p class="note">Comparaison valable seulement si distance et cadrage sont comparables.</p></div>';
+return h+'<div class="row end"><button class="p" data-act="go" data-arg="bilan">Bilan</button></div>';};
+let CMP={base:[0,0],L:3};
+AFTER.compare=async()=>{const A=cur.cycle.atts.filter(x=>x.done).slice(-2);
+ const ms=A.map(x=>x.mode==='video'&&x.m?measureSummary(x):{quality:'none'});
+ A.forEach((x,i)=>{const c=$('#snap'+i);if(c&&x.m)drawOverlay(c,x.m,{noTools:true});});
+ if(!A.every(x=>x.video&&x.video.url))return;
+ const v=[$('#cv0'),$('#cv1')];v[0].src=A[0].video.url;v[1].src=A[1].video.url;await Promise.all(v.map(prepVideo));
+ CMP.base=A.map(x=>x.m&&x.m.tS!=null?x.m.tS:0);CMP.L=Math.max(0.5,Math.min(v[0].duration-CMP.base[0],v[1].duration-CMP.base[1]));
+ const S=$('#cS');if(!S)return;S.max=CMP.L;
+ v[0].addEventListener('timeupdate',()=>{const s=v[0].currentTime-CMP.base[0];if(!S._drag)S.value=s;const T=$('#cT');if(T)T.textContent=fmt(s)+' s';if(s>=CMP.L){v.forEach(x=>x.pause());}});
+ S.addEventListener('input',()=>{v.forEach((x,i)=>{x.pause();try{x.currentTime=CMP.base[i]+(+S.value);}catch(e){}});const T=$('#cT');if(T)T.textContent=fmt(+S.value)+' s';});
+ v.forEach((x,i)=>{try{x.currentTime=CMP.base[i];}catch(e){}});};
+
+/* ========== Bilan du défi ========== */
+SCREENS.bilan=()=>{const k=cur.pairKey,cid=cur.cid,ch=CH[cid],s=chState(k,cid),p=peekProg(k,cid)||{series:0};const P=st().pairs[k];
+const hist=P?P.attempts.filter(x=>x.cid===cid).slice(-8).reverse():[];
+const nxt=ch.idx<3?ch.fam+'-'+LV[ch.idx+1]:null;const un=UI.justUnlocked&&UI.justUnlocked===nxt;
+let h='<h2>Bilan · '+esc(chName(cid))+'</h2><div class="g2"><div class="card"><p><span class="chip '+s.c+'">'+esc(s.t)+'</span></p><p style="font-size:22px;margin-top:10px">Série : '+dots(p.series)+'</p>';
+if(p.danger)h+='<p class="ko">Arrêt sécurité signalé : validation impossible tant que le professeur n’a pas autorisé la reprise.</p>';
+else if(p.validated){h+='<p class="ok" style="font-size:19px">'+ICON.check.replace('<svg','<svg style="display:inline;width:22px;vertical-align:-4px"')+' Validé par le professeur.</p>';
+ if(nxt)h+='<div class="row '+(un?'unlock':'')+'" style="gap:8px;font-size:18px">'+ICON.lock.replace('class="lk"','class="lk" style="width:30px;height:30px;color:var(--tq)"')+'<span>'+esc(chName(nxt))+' est maintenant disponible.</span></div><button class="p" data-act="sheet" data-arg="'+nxt+'">Voir '+nxt+'</button>';
+ else h+='<p><b>Famille maîtrisée.</b> Choisissez une autre famille au Bronze ou consolidez ici, sans augmenter le risque.</p>';}
+else if(p.requested)h+='<p class="wa" style="font-size:19px"><b>En attente du professeur.</b></p><p>Le professeur valide ici, sur cet iPad, en sa présence.</p><button class="a" data-act="tvalid">Le professeur valide maintenant</button><p class="mu" style="margin-top:10px">Professeur occupé ? Continuez ce défi ou un autre défi déjà accessible.</p>';
+else if(p.series>=2)h+='<button class="a" data-act="reqVal">Demander la validation au professeur</button>';
+else h+='<p class="mu">Deux réussites observées consécutives sur ce défi permettent de demander la validation du professeur.</p>';
+h+='<div class="row" style="margin-top:14px"><button data-act="sheet" data-arg="'+cid+'">Continuer ce défi</button><button data-act="go" data-arg="families">Autre défi accessible</button>'+(cur.cycle&&cur.cycle.atts.filter(x=>x.done).length>=2?'<button data-act="go" data-arg="compare">Comparer</button>':'')+(cycleHasVideo()?'<button data-act="newCycle">Supprimer les vidéos</button>':'')+'</div></div>';
+h+='<div class="card"><h3>Nos essais sur ce défi</h3>'+(hist.length?'<table><thead><tr><th>Essai</th><th>Mode</th><th>Priorité</th><th>Résultat</th></tr></thead><tbody>'+hist.map(x=>'<tr><td>'+x.n+'</td><td>'+(x.mode==='video'?'vidéo':'sans film')+'</td><td>'+esc(x.priority?PRI[x.priority].t:'—')+'</td><td>'+resultTxt(x.result)+'</td></tr>').join('')+'</tbody></table>':'<p class="mu">Aucun essai enregistré : ce n’est pas un échec.</p>')+'</div></div>';
+return h;};
+AFTER.bilan=()=>{if(UI.justUnlocked)setTimeout(()=>{UI.justUnlocked=null;},2500);};
+
+/* ========== Validation enseignante ========== */
+function teacherGate(next){return '<h2>Espace professeur</h2><div class="card" style="max-width:480px"><p>Code professeur (contrôle organisationnel, ce n’est pas une authentification sécurisée).</p><input type="password" id="tcode" inputmode="numeric" autocomplete="off" aria-label="Code professeur"><div class="row end" style="margin-top:12px"><button class="p" data-act="tcode" data-arg="'+next+'">Entrer</button></div><p class="note">Code par défaut : 1234, modifiable dans les réglages.</p></div>';}
+SCREENS.tvalid=()=>{if(!UI.teacherOK)return teacherGate('tvalid');const k=cur.pairKey,cid=cur.cid;if(!k||!cid)return '<p>Aucun défi sélectionné.</p>';const p=peekProg(k,cid);const v=UI.tval;
+if(!p||!p.requested||p.series<2||p.danger||p.validated)return '<h2>Validation</h2><div class="card"><p>Aucune demande de validation recevable pour '+esc(k)+' · '+esc(cid)+'.</p>'+(p&&p.danger?'<p class="ko">Arrêt sécurité signalé.</p><button class="a" data-act="clearDanger" data-arg="'+k+'|'+cid+'">Autoriser la reprise</button>':'')+'</div>';
+const ok=pairObj(k).attempts.filter(x=>x.cid===cid&&x.counted).slice(-2);const nxt=CH[cid].idx<3?CH[cid].fam+'-'+LV[CH[cid].idx+1]:null;
+return '<h2>Validation enseignante</h2><p class="mu">'+esc(k)+' · '+esc(chName(cid))+'</p><div class="card"><h3>Deux derniers essais comptés</h3><table><tbody>'+ok.map(x=>'<tr><td>Essai '+x.n+' ('+(x.mode==='video'?'vidéo':'sans film')+')</td><td>Pieds '+x.obs.feet+' · bassin '+x.obs.pelvis+' · synchro '+x.obs.sync+' · tenue '+x.obs.hold+' · critère '+x.obs.spec+'</td><td>'+resultTxt(x.result)+'</td></tr>').join('')+'</tbody></table>'+
+'<div class="opts" style="margin-top:12px"><button class="'+(v.seen?'sel':'')+'" data-act="tv" data-arg="seen">J’ai observé les deux réussites</button><button class="'+(v.safe?'sel':'')+'" data-act="tv" data-arg="safe">Sécurité respectée</button></div>'+
+'<div class="row end" style="margin-top:14px"><button class="p" data-act="tAccept">Valider'+(nxt?' et débloquer '+nxt:' (famille maîtrisée)')+'</button></div></div>'+
+'<div class="card"><h3>Refuser (motif rapide)</h3><div class="opts">'+['Sécurité à revoir','Critère non observé','Refaire devant moi','Amplitude à réduire'].map(r=>'<button data-act="tRefuse" data-arg="'+r+'">'+r+'</button>').join('')+'</div></div>';};
+function teacherValidate(k,cid){const p=peekProg(k,cid);if(!p||!p.requested||p.series<2||p.danger||p.validated)return false;
+ p.validated=true;p.validatedAt=Date.now();p.requested=false;p.series=0;pairObj(k).validations.push({cid,ts:p.validatedAt});const ch=CH[cid];UI.justUnlocked=ch.idx<3?ch.fam+'-'+LV[ch.idx+1]:null;save();return true;}
+
+/* ========== Espace professeur ========== */
+function allPairs(){const s=st(),n=s.settings.groups,out=[];
+ for(let g=1;g<=n;g++)['A','B'].forEach(pp=>{const key='G'+g+'-'+pp,loc=s.pairs[key];let src=null,data=null;
+  if(loc&&(loc.attempts.length||Object.keys(loc.prog).length)){src='local';data=loc;}
+  else{const im=Object.values(s.imports).filter(x=>x.key===key).sort((a,b)=>b.importedAt-a.importedAt)[0];if(im){src='import';data=im;}}
+  out.push({key,src,data});});return out;}
+function pairStatus(d){if(!d||!d.attempts.length)return {t:'Aucune donnée',c:''};const pr=Object.values(d.prog);if(pr.some(p=>p.danger))return {t:'Arrêt sécurité',c:'rd'};if(pr.some(p=>p.requested))return {t:'Validation demandée',c:'am'};
+ const last=d.attempts[d.attempts.length-1];if(d.validations.length&&d.validations[d.validations.length-1].ts>last.ts)return {t:'Validé par enseignant',c:'tq'};
+ if(last.result==='success')return {t:'À observer',c:'tq'};return {t:'À consolider',c:'am'};}
+function lastHold(d){if(!d)return '—';const a=[...d.attempts].reverse().find(x=>x.measure&&typeof x.measure.holdSec==='number');return a?'<span class="'+(a.measure.holdSec>=3?'ok':'wa')+'">'+fmt(a.measure.holdSec,1)+' s</span>':'—';}
+function obsLearn(d){if(!d)return 0;let n=0;d.attempts.forEach(a=>{(a.agree||[]).forEach(r=>{if(r.fo==='ecart'||r.ov==='ecart')n++;});});return n;}
+SCREENS.teacher=tab=>{if(!UI.teacherOK)return teacherGate('teacher');tab=tab||'mat';const s=st();
+let h='<h2>Espace professeur</h2><div class="tabs">'+[['mat','Matrice'],['req','Demandes'],['obs','Obstacles'],['x','Bilans & export'],['set','Réglages']].map(t=>'<button class="'+(tab===t[0]?'sel':'')+'" data-act="ttab" data-arg="'+t[0]+'">'+t[1]+'</button>').join('')+'<button data-act="tLock">Verrouiller</button></div>';
+const AP=allPairs();
+if(tab==='mat'){h+='<div class="card scroll"><table class="mat"><thead><tr><th>Binôme</th>'+FAM.map(f=>'<th>'+f.id+'<br><small>'+esc(f.name.replace('Contrepoids ',''))+'</small></th>').join('')+'<th>Dernière durée identifiée<br><small>calculée</small></th><th>Statut</th></tr></thead><tbody>'+
+ AP.map(r=>{const d=r.data;return '<tr><td><b>'+r.key+'</b>'+(r.src==='import'?'<br><small class="wa">importé</small>':'')+'</td>'+FAM.map(f=>{let top=-1,pend='',dg='';if(d)LV.forEach((l,i)=>{const p=d.prog[f.id+'-'+l];if(p){if(p.validated)top=i;if(p.requested)pend=' ⏳';if(p.danger)dg=' ⚠';}});
+  return '<td><button data-act="tdetail" data-arg="'+r.key+'"><b style="color:'+(top>=0?LVC[LV[top]]:'var(--mu)')+'">'+(top>=0?LVN[LV[top]]+' ✓':'—')+'</b><small>'+pend+dg+'</small></button></td>';}).join('')+'<td>'+lastHold(d)+'</td><td><span class="chip '+pairStatus(d).c+'">'+pairStatus(d).t+'</span>'+(obsLearn(d)>=2?'<br><small class="wa">apprendre à observer</small>':'')+'</td></tr>';}).join('')+'</tbody></table><p class="note">Niveau = dernier niveau validé par l’enseignant dans la famille. ⏳ demande en attente · ⚠ arrêt sécurité · « Aucune donnée » n’est pas un échec.</p></div>';}
+if(tab==='req'){const L=[];Object.values(s.pairs).forEach(p=>Object.keys(p.prog).forEach(cid=>{const g=p.prog[cid];if(g.requested||g.danger)L.push({k:p.key,cid,g});}));
+ h+='<div class="card"><h3>Sur cet iPad</h3>'+(L.length?L.map(x=>'<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--ln);padding:8px 0"><span><b>'+x.k+'</b> · '+esc(chName(x.cid))+' '+(x.g.danger?'<span class="chip rd">arrêt sécurité</span>':'<span class="chip am">validation demandée</span>')+'</span><span class="row">'+(x.g.danger?'<button class="a" data-act="clearDanger" data-arg="'+x.k+'|'+x.cid+'">Autoriser la reprise</button>':'<button class="p" data-act="tvalidFor" data-arg="'+x.k+'|'+x.cid+'">Valider sur place</button>')+'</span></div>').join(''):'<p class="mu">Aucune demande en attente.</p>')+
+ '<p class="note">Les bilans importés sont consultables mais ne permettent jamais de débloquer à distance.</p></div>';}
+if(tab==='obs'){const cnt={appuis:0,bassin:0,coord:0,tenue:0,specifique:0,relecture:0},grp={};let ev=[];
+ AP.forEach(r=>{if(!r.data)return;r.data.attempts.forEach(a=>{if(a.priority&&cnt[a.priority]!=null)cnt[a.priority]++;const g=r.key.split('-')[0];grp[g]=(grp[g]||0)+(a.result==='fail'?1:0)+(a.result==='danger'?3:0);});
+  const by={};r.data.attempts.forEach(a=>{(by[a.cid]=by[a.cid]||[]).push(a);});Object.keys(by).forEach(cid=>{const A=by[cid];if(A.length>=2){const c=o=>o?[o.feet,o.pelvis,o.sync,o.hold,o.spec].filter(v=>v==='oui').length:0;ev.push(r.key+' · '+cid+' : critères '+c(A[0].obs)+'/5 → '+c(A[A.length-1].obs)+'/5'+(A[0].measure.holdSec!=null&&A[A.length-1].measure.holdSec!=null?' · durée '+fmt(A[0].measure.holdSec)+' s → '+fmt(A[A.length-1].measure.holdSec)+' s':'')+(A[0].measure.pelvisPct!=null&&A[A.length-1].measure.pelvisPct!=null?' · bassin '+fmt(A[0].measure.pelvisPct)+' % → '+fmt(A[A.length-1].measure.pelvisPct)+' %':''));}});});
+ const mx=Math.max(1,...Object.values(cnt));const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+ h+='<div class="g2"><div class="card"><h3>Obstacles prioritaires (tous essais)</h3>'+Object.keys(cnt).map(k=>'<div class="hbar"><span>'+esc(PRI[k].t)+'</span><div><i style="width:'+(cnt[k]/mx*100)+'%"></i></div><b>'+cnt[k]+'</b></div>').join('')+
+ (cnt[top]?'<p style="margin-top:10px"><b>Remédiation collective proposée :</b> '+esc(PRI[top].a)+'</p>':'<p class="mu">Pas encore de données.</p>')+'</div>'+
+ '<div class="card"><h3>Groupes prioritaires</h3>'+(Object.keys(grp).length?Object.keys(grp).sort((a,b)=>grp[b]-grp[a]).slice(0,4).map(g=>'<p>'+g+' : indice '+grp[g]+'</p>').join(''):'<p class="mu">Pas encore de données.</p>')+'<p class="note">Indice = points à travailler + 3 par arrêt sécurité. Pas un classement d’élèves.</p>'+
+ '<h3>Binômes à accompagner dans l’observation</h3>'+(AP.filter(r=>obsLearn(r.data)>=2).map(r=>'<p>'+r.key+' : '+obsLearn(r.data)+' écarts</p>').join('')||'<p class="mu">Aucun.</p>')+'<p class="note">Un désaccord n’est pas un échec.</p></div></div>'+
+ '<div class="card"><h3>Évolutions avant / après</h3>'+(ev.length?ev.map(e=>'<p>'+esc(e)+'</p>').join(''):'<p class="mu">Pas encore de défi avec deux essais.</p>')+'</div>';}
+if(tab==='x'){const ims=Object.entries(s.imports);
+ h+='<div class="g2"><div class="card"><h3>Exporter le bilan de cet iPad</h3><p class="mu">Fichier JSON synthétique : codes de binômes, défis, réponses déclarées, durées et déplacements calculés, validations. Sans vidéo, sans image, sans nom. Ces synthèses restent des données personnelles indirectes.</p><div class="row"><button class="p" data-act="exShare">Partager (AirDrop…)</button><button data-act="exDl">Télécharger</button><button data-act="exCopy">Copier le bilan texte</button><button data-act="exCopyJson">Copier le JSON</button></div><textarea id="exTxt" hidden style="width:100%;height:160px;margin-top:10px;background:var(--bg2);color:var(--tx);border-radius:10px"></textarea></div>'+
+ '<div class="card"><h3>Importer des bilans</h3><p class="mu">Depuis Fichiers, plusieurs à la fois. Contenu vérifié, jamais exécuté.</p><label class="btn p" for="imIn">'+ICON.file+' Choisir des fichiers JSON</label><input id="imIn" type="file" accept=".json,application/json" multiple data-change="importJson" hidden><p id="imMsg" class="mu"></p>'+
+ (ims.length?'<table><tbody>'+ims.map(([id,x])=>'<tr><td>'+esc(x.key)+'</td><td><small>'+esc(x.sessionId)+'</small></td><td><button data-act="imDel" data-arg="'+esc(id)+'">Retirer</button></td></tr>').join('')+'</tbody></table>':'')+'</div></div>'+
+ '<div class="card" style="border-color:var(--rd)"><h3>Effacer la séance</h3><p>Supprime résultats, bilans importés et vidéos de cet iPad.</p><button class="stopb" data-act="eraseAll">Effacer la séance</button><p class="note">Usage avec accord institutionnel et cadre défini par le DPD ; parcours sans filmage possible. Le traitement local ne garantit pas à lui seul la conformité RGPD.</p></div>';}
+if(tab==='set'){const S=s.settings;h+='<div class="card" style="max-width:560px"><h3>Réglages (indicatifs, non scientifiques)</h3>'+
+ [['groups','Nombre de groupes (1–12)',S.groups],['stable','Seuil « stable » : déplacement apparent < … % de la hauteur',S.stable],['mobile','Seuil « mobile » : déplacement apparent > … % de la hauteur',S.mobile]].map(f=>'<label class="q" for="set_'+f[0]+'">'+f[1]+'</label><input type="number" id="set_'+f[0]+'" value="'+f[2]+'" step="0.5">').join('')+
+ '<label class="q" for="set_code">Code professeur</label><input type="text" id="set_code" value="'+esc(S.code)+'" autocomplete="off"><div class="row end" style="margin-top:12px"><button class="p" data-act="saveSet">Enregistrer</button></div></div>';}
+return h;};
+function evoHTML(d){const by={};d.attempts.filter(a=>a.obs).forEach(a=>{(by[a.cid]=by[a.cid]||[]).push(a);});const c=o=>[o.feet,o.pelvis,o.sync,o.hold,o.spec].filter(v=>v==='oui').length;
+ const rows=Object.keys(by).filter(k=>by[k].length>=2).map(k=>{const A=by[k][by[k].length-2],B=by[k][by[k].length-1],h=x=>x.measure&&typeof x.measure.holdSec==='number'?fmt(x.measure.holdSec,1)+' s':'—',pv=x=>x.measure&&typeof x.measure.pelvisPct==='number'?fmt(x.measure.pelvisPct)+' %':'—';
+  return '<tr><td>'+esc(k)+'</td><td>'+c(A.obs)+'/5 → '+c(B.obs)+'/5</td><td>'+h(A)+' → '+h(B)+'</td><td>'+pv(A)+' → '+pv(B)+'</td><td>'+esc(B.helped||'—')+'</td></tr>';});
+ return '<div class="card scroll"><h3>Évolution entre les deux derniers essais</h3>'+(rows.length?'<table><thead><tr><th>Défi</th><th>Critères observés (déclaré)</th><th>Durée identifiée (calculé)</th><th>Bassin A→B (calculé)</th><th>Correction a aidé ? (déclaré)</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>':'<p class="mu">Pas encore deux essais sur un même défi.</p>')+'</div>';}
+SCREENS.tdetail=k=>{if(!UI.teacherOK)return teacherGate('teacher');const r=allPairs().find(x=>x.key===k);const d=r&&r.data;
+if(!d)return '<h2>'+esc(k)+'</h2><div class="card"><p>Aucune donnée pour ce binôme (pas un échec).</p></div>';
+return '<h2>'+esc(k)+(r.src==='import'?' <span class="chip am">importé</span>':'')+'</h2><div class="card scroll"><table><thead><tr><th>Défi</th><th>Série</th><th>État</th><th></th></tr></thead><tbody>'+Object.keys(d.prog).sort().map(cid=>{const p=d.prog[cid];return '<tr><td>'+esc(chName(cid))+'</td><td>'+p.series+'/2</td><td>'+(p.validated?'<span class="ok">validé</span>':p.requested?'<span class="wa">demande</span>':'—')+(p.danger?' <span class="ko">⚠ arrêt</span>':'')+'</td><td>'+(r.src==='local'&&p.danger?'<button class="a" data-act="clearDanger" data-arg="'+k+'|'+cid+'">Autoriser la reprise</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div>'+
+'<div class="card scroll"><h3>Essais (par challengeId)</h3><table><thead><tr><th rowspan="2">Défi</th><th colspan="3" style="color:var(--tq)">Déclaré par les élèves</th><th colspan="3" style="color:var(--am)">Calculé (instants et repères choisis)</th><th rowspan="2">Concordances ressenti / observation / vidéo</th><th rowspan="2">Résultat observé</th></tr><tr><th>Autoévaluation initiale</th><th>Difficultés observées</th><th>Correction · aidé ?</th><th>Durée de maintien identifiée</th><th>Bassin A→B</th><th>Appui A→B</th></tr></thead><tbody>'+
+d.attempts.map(a=>{const ms=a.measure||{},ag=a.agree||[],ec=ag.filter(x=>x.fo==='ecart'||x.ov==='ecart').map(x=>x.k),ac=ag.filter(x=>x.fo==='accord'||x.ov==='accord').map(x=>x.k);
+ return '<tr><td>'+esc(a.cid)+' #'+a.n+'<br><small>'+(a.mode==='video'?'vidéo':'sans film')+'</small></td><td>'+(a.feel?esc(({moins:'< 3 s',plus:'≥ 3 s',incertain:'incertain'})[a.feel.hold]+' · '+a.feel.diff):'—')+'</td><td>'+(a.obs?esc('pieds '+a.obs.feet+', bassin '+a.obs.pelvis+', synchro '+a.obs.sync+', tenue '+a.obs.hold+', critère '+a.obs.spec+' · verrou : '+a.obs.lock):'—')+'</td><td>'+esc(a.correction||'—')+' · '+esc(a.helped||'—')+'</td>'+
+ '<td>'+(typeof ms.holdSec==='number'?fmt(ms.holdSec,1)+' s':'non mesurée')+'</td><td>'+(typeof ms.pelvisPct==='number'?fmt(ms.pelvisPct)+' %':typeof ms.maxPct==='number'?fmt(ms.maxPct)+' % (v6)':'—')+'</td><td>'+(typeof ms.feetPct==='number'?fmt(ms.feetPct)+' %':'—')+'</td>'+
+ '<td>'+(ec.length?'<span class="wa">écarts : '+esc(ec.join(', '))+'</span><br>':'')+(ac.length?'<span class="ok">accords : '+esc(ac.join(', '))+'</span>':'')+(!ec.length&&!ac.length?'<span class="mu">non comparable</span>':'')+'</td><td>'+resultTxt(a.result)+'</td></tr>';}).join('')+'</tbody></table></div>'+evoHTML(d)+
+'<div class="card" style="border-color:var(--tq)"><h3>Validé par l’enseignant (figure et niveau)</h3>'+(d.validations.length?d.validations.map(v=>'<p>'+esc(chName(v.cid))+' — '+new Date(v.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</p>').join(''):'<p class="mu">Aucune.</p>')+((d.refusals||[]).length?'<h3>Refus</h3>'+d.refusals.map(v=>'<p>'+esc(v.cid)+' : '+esc(v.reason)+'</p>').join(''):'')+'</div>';};
+
+/* ========== Export / import ========== */
+const ENUM={hold:['moins','plus','incertain'],diff:['appuis','bassin','coordination','aucune','incertain'],yni:['oui','non','incertain'],lock:['appuis','bassin','coordination','tenue','aucun','incertain'],clue:['pied','bassin','depart','tenue','aucun','incertain'],result:['success','fail','uncertain','danger'],quality:['ok','nc','none'],cmp:['accord','ecart','nc'],pri:Object.keys(PRI),helped:['oui','unpeu','non','incertain'],mode:['video','nofilm']};
+const CORRIDS=[].concat(...Object.values(CORR).map(l=>l.map(c=>c.id)));
+function buildExport(){const s=st();return {app:'ACROLOCK',schema:1,demo:s.demo,sessionId:s.sessionId,deviceId:s.deviceId,exportedAt:new Date().toISOString(),
+ pairs:Object.values(s.pairs).filter(p=>p.attempts.length||Object.keys(p.prog).length).map(p=>({key:p.key,prog:p.prog,attempts:p.attempts,validations:p.validations,refusals:p.refusals||[]}))};}
+function textSummary(){const s=st();let t='ACRO’LOCK — bilan '+s.sessionId+(s.demo?' (DÉMO FICTIVE)':'')+'\n';
+ Object.values(s.pairs).forEach(p=>{t+=p.key+' | '+FAM.map(f=>{let top=-1,ser='';LV.forEach((l,i)=>{const g=p.prog[f.id+'-'+l];if(g){if(g.validated)top=i;else if(canStartChallenge(p.key,f.id+'-'+l))ser=' '+l+' '+g.series+'/2'+(g.requested?' demande':'')+(g.danger?' ARRÊT':'');}});return f.id+':'+(top>=0?LV[top]+'✓':'-')+ser;}).join(' ')+' | essais:'+p.attempts.length+' | écarts obs:'+obsLearn(p)+'\n';});return t;}
+function exportFile(){const j=JSON.stringify(buildExport());const name='acrolock-bilan-'+st().sessionId+'-'+st().deviceId+'.json';return {j,name,file:typeof File!=='undefined'?new File([j],name,{type:'application/json'}):null};}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copié dans le presse-papiers.');return true;}catch(e){const ta=$('#exTxt');if(ta){ta.hidden=false;ta.value=t;ta.focus();ta.select();}toast('Copie automatique refusée : texte affiché, sélectionnez-le et copiez.');return false;}}
+const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+function cleanPair(p){
+ if(!isObj(p)||typeof p.key!=='string'||!/^G([1-9]|1[0-2])-[AB]$/.test(p.key))throw 'code binôme invalide';
+ const prog={};if(!isObj(p.prog))throw 'progression absente';
+ Object.keys(p.prog).forEach(cid=>{if(!CH[cid])throw 'défi inconnu '+cid;const g=p.prog[cid];if(!isObj(g))throw 'progression invalide';
+  const ser=g.series;if(!Number.isInteger(ser)||ser<0||ser>2)throw 'série invalide';['validated','requested','danger'].forEach(b=>{if(typeof g[b]!=='boolean')throw 'champ '+b+' invalide';});
+  prog[cid]={series:ser,validated:g.validated,validatedAt:typeof g.validatedAt==='number'?g.validatedAt:null,requested:g.requested,danger:g.danger,last:ENUM.result.includes(g.last)?g.last:null};});
+ const tmpS={pairs:{[p.key]:{prog}}};
+ Object.keys(prog).forEach(cid=>{const ch=CH[cid],g=prog[cid];if(ch.idx>0&&!canStartChallenge(p.key,cid,tmpS)&&(g.validated||g.requested||g.series>0))throw 'progression incohérente sur '+cid+' (prérequis non validé)';if(g.requested&&g.series<2)throw 'demande incohérente sur '+cid;});
+ if(!Array.isArray(p.attempts)||p.attempts.length>300)throw 'essais invalides';
+ const atts=p.attempts.map(a=>{if(!isObj(a)||!CH[a.cid])throw 'essai sur défi inconnu';if(!canStartChallenge(p.key,a.cid,tmpS)&&!(prog[a.cid]&&prog[a.cid].validated))throw 'essai sur un niveau verrouillé ('+a.cid+')';
+  const en=(v,l,nul)=>{if(v==null&&nul)return null;if(!l.includes(v))throw 'valeur invalide';return v;};
+  const f=a.feel?{hold:en(a.feel.hold,ENUM.hold),diff:en(a.feel.diff,ENUM.diff)}:null;
+  const o=a.obs?{feet:en(a.obs.feet,ENUM.yni),pelvis:en(a.obs.pelvis,ENUM.yni),sync:en(a.obs.sync,ENUM.yni),hold:en(a.obs.hold,ENUM.yni),spec:en(a.obs.spec,ENUM.yni),lock:en(a.obs.lock,ENUM.lock),clue:en(a.obs.clue,ENUM.clue)}:null;
+  const m=isObj(a.measure)?a.measure:{};const num=v=>v==null?null:(typeof v==='number'&&v>=0&&v<=100?v:(()=>{throw 'mesure invalide';})());
+  return {id:String(a.id||'').replace(/[^A-Z0-9]/gi,'').slice(0,16),cid:a.cid,n:Number.isInteger(a.n)&&a.n>0&&a.n<99?a.n:1,mode:en(a.mode,ENUM.mode),ts:typeof a.ts==='number'?a.ts:0,feel:f,obs:o,
+   measure:{quality:en(m.quality||'none',ENUM.quality),method:en(m.method,['freeze','auto','semi'],true),holdSec:m.holdSec==null?null:(typeof m.holdSec==='number'&&m.holdSec>=0&&m.holdSec<=60?m.holdSec:(()=>{throw 'durée invalide';})()),pelvisPct:num(m.pelvisPct),feetPct:num(m.feetPct),maxPct:num(m.maxPct),cls:en(m.cls,['stable','mobile','intermediaire'],true)},
+   agree:Array.isArray(a.agree)?a.agree.slice(0,4).map(r=>({k:en(r.k,['appuis','bassin','coord','tenue']),fo:en(r.fo,ENUM.cmp),ov:en(r.ov,ENUM.cmp)})):[],
+   priority:en(a.priority,ENUM.pri,true),correction:en(a.correction,CORRIDS,true),helped:en(a.helped,ENUM.helped,true),result:en(a.result,ENUM.result),counted:a.counted===true};});
+ const vals=(Array.isArray(p.validations)?p.validations:[]).map(v=>{if(!isObj(v)||!CH[v.cid]||!prog[v.cid]||!prog[v.cid].validated)throw 'validation incohérente';return {cid:v.cid,ts:typeof v.ts==='number'?v.ts:0};});
+ const refs=(Array.isArray(p.refusals)?p.refusals:[]).slice(0,50).map(v=>({cid:CH[v&&v.cid]?v.cid:'?',reason:String(v&&v.reason||'').slice(0,40)}));
+ return {key:p.key,prog,attempts:atts,validations:vals,refusals:refs};}
+async function importJson(inp){const files=[...(inp.files||[])];inp.value='';const s=st();let ok=0,ko=[];
+ for(const f of files){try{if(f.size>2e6)throw 'fichier trop lourd';const o=JSON.parse(await f.text());
+  if(!isObj(o)||o.app!=='ACROLOCK'||o.schema!==1)throw 'ce n’est pas un bilan ACRO’LOCK';
+  if(typeof o.sessionId!=='string'||!/^[A-Za-z0-9-]{4,40}$/.test(o.sessionId))throw 'identifiant de session invalide';
+  if(o.demo===true&&!s.demo)throw 'bilan de démonstration fictif refusé';
+  if(o.sessionId===s.sessionId)throw 'ce bilan provient de cet iPad';
+  if(!Array.isArray(o.pairs)||o.pairs.length>30)throw 'liste de binômes invalide';
+  const cleaned=o.pairs.map(cleanPair);
+  for(const c of cleaned){const id=o.sessionId+'|'+c.key;if(s.imports[id]&&!await confirmBox('Un bilan existe déjà pour '+c.key+' (session '+o.sessionId+'). Le remplacer ?','Remplacer'))continue;
+   s.imports[id]=Object.assign(c,{sessionId:o.sessionId,importedAt:Date.now()});ok++;}
+ }catch(e){ko.push((f.name||'fichier')+' : '+(typeof e==='string'?e:'JSON illisible'));}}
+ if(!s.demo)saveClean();render();const m=$('#imMsg');if(m)m.textContent=ok+' bilan(s) de binôme importé(s).'+(ko.length?' Refusés — '+ko.join(' ; '):'');}
+
+/* ========== Démo : données fictives isolées ========== */
+function makeDemoStore(){const s=newStore(true);let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ for(let g=1;g<=7;g++)['A','B'].forEach(pp=>{const k='G'+g+'-'+pp,P=pairObj(k,s);
+  FAM.forEach(f=>{const lv=Math.floor(rnd()*3);for(let i=0;i<lv;i++){const cid=f.id+'-'+LV[i];const g2=prog(k,cid,s);g2.validated=true;g2.validatedAt=Date.now()-6e5;P.validations.push({cid,ts:g2.validatedAt});}
+   const cid=f.id+'-'+LV[lv];if(rnd()<.6){const r=rnd()<.55?'success':rnd()<.5?'fail':'uncertain';const pr=['appuis','bassin','coord','tenue'][Math.floor(rnd()*4)];
+    P.attempts.push({id:rid(),cid,n:1,mode:'video',ts:Date.now()-3e5,feel:{hold:'plus',diff:'bassin'},obs:{feet:r==='success'?'oui':'non',pelvis:'oui',sync:'oui',hold:'oui',spec:r==='uncertain'?'incertain':'oui',lock:r==='success'?'aucun':'appuis',clue:'aucun'},measure:{quality:'ok',method:'freeze',holdSec:+(2+rnd()*3).toFixed(1),pelvisPct:+(.5+rnd()*6).toFixed(1),feetPct:null,cls:'stable'},agree:[{k:'bassin',fo:rnd()<.3?'ecart':'accord',ov:'accord'}],priority:r==='success'?'consolider':pr,correction:r==='success'?'same':CORR[pr][0].id,helped:null,result:r,counted:true});
+    const g3=prog(k,cid,s);g3.last=r;g3.series=r==='success'?(rnd()<.3?2:1):0;if(g3.series===2&&rnd()<.6)g3.requested=true;}});});
+ return s;}
+function enterDemo(){if(DEMO)return go('select');REALCUR=cur;cur={pairKey:null,cid:null,cycle:null};DEMOST=makeDemoStore();DEMO=true;UI.selG=null;UI.selP=null;go('select');toast('Démonstration : données fictives isolées.');}
+function exitDemo(){dropCycle();DEMO=false;DEMOST=null;cur=REALCUR||{pairKey:null,cid:null,cycle:null};REALCUR=null;UI.teacherOK=false;go('home');}
+
+/* ========== Tester mon iPad ========== */
+const TST={};
+SCREENS.test=()=>{const r=(k,l,auto)=>{const v=TST[k];return '<tr><td>'+l+'</td><td>'+(v?'<span class="'+(v.ok?'ok':'ko')+'">'+esc(v.t)+'</span>':'<span class="mu">'+(auto||'non testé')+'</span>')+'</td></tr>';};
+TST.https={ok:!!window.isSecureContext,t:window.isSecureContext?'HTTPS : oui':'Pas en HTTPS : caméra bloquée'};
+TST.gum={ok:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),t:(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?'API caméra présente (non testée)':'API caméra absente'};
+const pm=pickMime();TST.mr={ok:pm!==null,t:pm===null?'MediaRecorder absent':'MediaRecorder présent · format : '+(pm||'par défaut')};
+let cv=false;try{cv=!!document.createElement('canvas').getContext('2d');}catch(e){}TST.cv={ok:cv,t:cv?'Canvas 2D : oui':'Canvas indisponible'};
+return '<h2>Tester mon iPad</h2><div class="g2"><div class="card"><table><tbody>'+r('https','Contexte sécurisé')+r('gum','Disponibilité caméra')+r('mr','Enregistrement')+r('cv','Canvas')+r('cam','Test caméra réel')+r('rec','Test enregistrement + lecture')+r('imp','Test import vidéo')+r('exp','Test export')+'</tbody></table>'+
+'<div class="row" style="margin-top:12px"><button class="p" data-act="tCam">Tester la caméra</button><button data-act="tRec">Tester l’enregistrement (2 s)</button><label class="btn" for="tImp">Tester l’import</label><input id="tImp" type="file" accept="video/*" data-change="tImp" hidden><button data-act="tExp">Tester l’export</button></div>'+
+'<p class="note">Un test n’est affiché réussi qu’après avoir été réellement effectué. L’aperçu intégré à Claude peut bloquer la caméra : testez dans Safari.</p></div><div><div class="vwrap"><video id="tv" playsinline muted autoplay></video></div><p id="tMsg" class="mu"></p></div></div>';};
+async function tCam(){const m=$('#tMsg');try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:'absente'};stopStream();CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=$('#tv');v.srcObject=CAM.stream;try{await v.play();}catch(e){}
+ await sleep(600);TST.cam={ok:v.videoWidth>0,t:v.videoWidth>0?'Image reçue '+v.videoWidth+'×'+v.videoHeight:'Aucune image reçue'};}catch(e){TST.cam={ok:false,t:'Échec : '+(e&&e.name||'erreur')};}
+ const keep=CAM.stream;render();if(keep&&keep.active){CAM.stream=keep;const v=$('#tv');v.srcObject=keep;try{await v.play();}catch(e){}}if(m)m.textContent='';}
+async function tRec(){const msg=t=>{const m=$('#tMsg');if(m)m.textContent=t;};try{if(!window.MediaRecorder)throw 'MediaRecorder absent';if(!CAM.stream||!CAM.stream.active){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 'caméra absente';CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});}
+ const pm=pickMime();const rec=pm?new MediaRecorder(CAM.stream,{mimeType:pm}):new MediaRecorder(CAM.stream);const ch=[];rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data);};msg('Enregistrement 2 s…');
+ const done=new Promise(r=>rec.onstop=r);rec.start(250);await sleep(2000);rec.stop();await done;stopStream();const blob=new Blob(ch,{type:rec.mimeType||pm||'video/mp4'});if(blob.size<500)throw 'fichier vide';
+ const url=URL.createObjectURL(blob);const v=$('#tv');v.srcObject=null;v.src=url;const ok=await prepVideo(v);TST.rec={ok,t:ok?'Enregistré et relu ('+fmt(v.duration)+' s, '+Math.round(blob.size/1024)+' Ko)':'Enregistré mais lecture impossible'};
+ setTimeout(()=>URL.revokeObjectURL(url),15000);}catch(e){stopStream();TST.rec={ok:false,t:'Échec : '+(typeof e==='string'?e:(e&&e.name)||'erreur')};}render();}
+async function tImp(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const url=URL.createObjectURL(f);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=url;const ok=await prepVideo(v);TST.imp={ok,t:ok?'Vidéo lue ('+fmt(v.duration)+' s)':'Vidéo illisible'};URL.revokeObjectURL(url);render();}
+function tExp(){try{const b=new Blob(['ACROLOCK test'],{type:'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='acrolock-test.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);TST.exp={ok:true,t:'Téléchargement lancé : vérifiez dans Fichiers › Téléchargements (non vérifiable par la page)'};}catch(e){TST.exp={ok:false,t:'Téléchargement impossible : utilisez « Copier le bilan texte »'};}render();}
+
+/* ========== Bibliothèque ========== */
+const MEMOS=[
+ {t:'Appuis',goal:'Garder les pieds fixes pendant toute la tenue.',tip:'Pieds largeur de bassin, poids réparti, appuis installés AVANT la tension.',ex:'5 entrées/sorties lentes en faible inclinaison, pieds sur des repères au sol ; l’observateur regarde seulement les pieds.',seq:[{lean:0,marks:1},{lean:8,marks:1},{lean:0,marks:1}]},
+ {t:'Contrôle postural',goal:'Rester aligné tête–épaules–bassin, sans casser au bassin.',tip:'Se grandir, gainer, bras tendus sans à-coup, regard sur le partenaire.',ex:'Tenues de 3 s à faible amplitude ; l’observateur vérifie l’alignement de profil ; augmenter seulement si c’est stable.',seq:[{lean:0},{lean:7},{lean:0}]},
+ {t:'Coordination',goal:'Partir, tenir et revenir ensemble.',tip:'Un partenaire annonce « prêts, ensemble, fixe » ; même rythme à l’aller et au retour.',ex:'5 départs/retours au signal ; l’observateur dit « ensemble » ou « décalé ».',seq:[{lean:0,signal:1},{lean:8,signal:1},{lean:0,signal:1}]}];
+let LIBF={};
+SCREENS.library=tab=>{tab=tab||'memos';let h='<h2>Bibliothèque</h2><div class="tabs">'+[['memos','Mémos'],['defis','Les 16 défis'],['erreurs','Erreurs fréquentes'],['secu','Sécurité'],['niveaux','Niveaux']].map(t=>'<button class="'+(tab===t[0]?'sel':'')+'" data-act="ltab" data-arg="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+if(tab==='memos')h+='<div class="g2">'+MEMOS.map((m,i)=>'<div class="card"><h3>'+m.t+'</h3><div class="figbox" id="memo'+i+'">'+figSVG(m.seq[0],{caption:'Début'})+'</div><div class="row" style="margin-top:8px"><button data-act="memoPlay" data-arg="'+i+'" id="mp'+i+'">'+ICON.play+' Animer</button>'+['Début','Tenue','Retour'].map((l,j)=>'<button data-act="memoFrame" data-arg="'+i+'|'+j+'">'+l+'</button>').join('')+'</div><p><b>But :</b> '+esc(m.goal)+'</p><p><b>Conseil :</b> '+esc(m.tip)+'</p><p><b>Exercice de remédiation :</b> '+esc(m.ex)+'</p></div>').join('')+'</div>';
+if(tab==='defis')h+=FAM.map(f=>'<div class="card fam"><h3>'+f.id+' · '+esc(f.name)+'</h3><div class="lv">'+LV.map(l=>{const id=f.id+'-'+l,lk=cur.pairKey&&!canStartChallenge(cur.pairKey,id);return '<button class="lvt '+(lk?'locked':'')+'" data-act="sheet" data-arg="'+id+'" style="border-color:'+LVC[l]+'"><b style="color:'+LVC[l]+'">'+LVN[l]+(lk?' ':'')+'</b>'+(lk?ICON.lock:'')+'<small>'+esc(CH[id].name)+'</small></button>';}).join('')+'</div></div>').join('')+'<p class="note">Les niveaux verrouillés sont visibles en aperçu, sans lancer d’essai.</p>';
+if(tab==='erreurs')h+='<div class="g2">'+[['Pied qui glisse ou recule','Réduire l’inclinaison ; repères au sol ; appuis installés avant la tension.'],['Bassin qui « casse » (fesses en arrière)','Se grandir, gainer, réduire l’amplitude.'],['À-coup dans les bras','Mise en tension progressive, bras tendus, sans tirer.'],['Départ décalé','Signal commun « prêts, ensemble, fixe ».'],['Retour brusque','Revenir au même rythme qu’à l’aller, jusqu’à l’équilibre sans tension.'],['Amplitude trop grande d’emblée','Commencer faible, augmenter seulement après validation.']].map(e=>'<div class="card"><h3>'+e[0]+'</h3><p>'+e[1]+'</p></div>').join('')+'</div>';
+if(tab==='secu')h+='<div class="card"><h3>Règles de sécurité</h3><ul><li>Uniquement des figures basses, pieds au sol : pas de porté, pas de hauteur.</li><li>Jamais de lâcher volontaire, ni en tension.</li><li>Prise réciproque, positions et amplitudes validées par le professeur avant usage.</li><li>Tapis et aide/surveillance selon le dispositif validé par le professeur.</li><li>Changer d’appuis : revenir entièrement à l’équilibre sans tension, puis déplacer les pieds.</li><li>Ne jamais forcer une flexion ; amplitude moindre si besoin.</li><li>Douleur, peur, déséquilibre : <b>STOP</b> (bouton rouge, toujours visible) et appel du professeur.</li></ul><p class="note">Aucun conseil automatique de l’application ne vaut validation de sécurité.</p></div>';
+if(tab==='niveaux')h+='<div class="grid">'+LV.map(l=>'<div class="card" style="border-top:4px solid '+LVC[l]+'"><h3 style="color:'+LVC[l]+'">'+LVN[l]+'</h3><p>'+({B:'Faible amplitude, tenue 3 s, retour contrôlé.',A:'Amplitude adaptée et validée, posture contrôlée.',O:'Transition ou départ synchronisé, puis tenue 3 s.',D:'Enchaînement complet synchronisé, sans déplacement parasite.'})[l]+'</p></div>').join('')+'</div><div class="card"><p>Chaque famille progresse seule. Débloquer le niveau suivant : deux réussites observées consécutives sur le même défi, puis validation explicite du professeur. Un échec remet la série à 0/2 sans retirer les niveaux acquis.</p></div>';
+return h;};
+AFTER.library=()=>{if(UI.memoAuto!=null){const i=UI.memoAuto;UI.memoAuto=null;const el=$('#memo'+i);if(el){el.scrollIntoView({block:'center'});ACT.memoPlay(String(i));}}};
+function memoFrame(i,j){const m=MEMOS[i],b=$('#memo'+i);if(b)b.innerHTML=figSVG(m.seq[j],{caption:['Début','Tenue','Retour'][j]});LIBF[i]=j;}
+
+/* ========== Actions (délégation d'événements) ========== */
+const ACT={
+ back:()=>back(),go:a=>go(a,a==='sheet'?cur.cid:undefined),resume:()=>resume(),
+ home:a=>{if(a==='training')go(cur.pairKey?'families':'select');else if(a==='demo')enterDemo();else go(a);},
+ exitDemo:async()=>{if(cycleHasVideo()&&!await confirmBox('Quitter la démo : les vidéos fictives seront supprimées.','Quitter'))return;exitDemo();},
+ pickG:a=>{UI.selG=+a;render();},pickP:a=>{UI.selP=a;render();},
+ pickOK:async()=>{if(!UI.selG||!UI.selP)return toast('Choisissez un groupe et un binôme.');const key='G'+UI.selG+'-'+UI.selP;
+  if(cur.pairKey&&key!==cur.pairKey&&(cycleHasVideo()||(curAtt()&&!curAtt().done))){if(!await confirmBox('Changer de binôme : les vidéos et l’essai en cours du binôme '+cur.pairKey+' seront supprimés. Ses résultats synthétiques sont conservés.','Changer'))return;}
+  if(key!==cur.pairKey){dropCycle();cur.cid=null;}cur.pairKey=key;go('families');},
+ sheet:a=>{if(!CH[a])return;go('sheet',a);},choose:a=>choose(a),startAtt:a=>startAtt(a),
+ dur:a=>{if(CAM.rec)return toast('Enregistrement en cours.');UI.dur=+a;const keep=CAM.stream;CAM.stream=null;render();if(keep){CAM.stream=keep;const v=$('#cam');if(v){v.srcObject=keep;v.play().catch(()=>{});}}},
+ camOn:()=>camOn(),camRec:()=>camRec(),camCancel:()=>camCancel(),
+ toNofilm:async()=>{const a=curAtt();if(!a||a.captured)return;if(!await confirmBox('Passer cet essai en mode sans filmage (observation directe) ?','Sans filmage'))return;camCancel(true);a.mode='nofilm';a.captured=true;a.stage='feel';go('feel');},
+ setTmp:a=>{const [k,v]=a.split('|');tmp()[k]=v;const y=window.scrollY;render();window.scrollTo(0,y);},
+ lockFeel:()=>{const a=curAtt(),t=tmp();if(a.feelLocked)return;if(!t.hold||!t.diff)return toast('Répondez aux deux questions (« Incertain » est accepté).');a.feel=Object.freeze({hold:t.hold,diff:t.diff});a.feelLocked=true;a.stage='regard';go('regard');},
+ lockObs:()=>{const a=curAtt(),t=tmp();if(a.obsLocked)return;const need=['feet','pelvis','sync','hold','spec','lock','clue'];if(need.some(k=>!t[k]))return toast('Complétez toutes les réponses (« Incertain » est accepté).');
+  a.obs=Object.freeze({feet:t.feet,pelvis:t.pelvis,sync:t.sync,hold:t.hold,spec:t.spec,lock:t.lock,clue:t.clue});a.obsLocked=true;a.stage=a.mode==='video'?'measure':'confront';go(a.stage);},
+ pPlay:id=>{const v=$('#'+id);if(!v)return;if(v.paused)v.play().catch(()=>toast('Lecture impossible.'));else v.pause();},
+ pStep:a=>{const [id,d]=a.split('|'),v=$('#'+id);if(!v)return;v.pause();try{v.currentTime=Math.max(0,Math.min((v.duration||0)-0.02,v.currentTime+(+d)));}catch(e){}},
+ pRate:a=>{const [id,r]=a.split('|'),v=$('#'+id);if(!v)return;try{v.playbackRate=+r;}catch(e){return toast('Ralenti non pris en charge.');}if(Math.abs(v.playbackRate-(+r))>0.01)return toast('Ralenti non pris en charge.');document.querySelectorAll('[data-rate="'+id+'"]').forEach(b=>b.classList.toggle('sel',b.dataset.arg===a));},
+ pGrid:id=>{const g=$('#'+id+'G');if(g)g.hidden=!g.hidden;},
+ chrS:async()=>{const a=curAtt(),m=a&&a.m,v=$('#mv');if(!m||!v)return;try{const g=await grab(v);m.err='';m.tS=g.t;setImg(m,'A',g);if(m.tE!=null&&m.tE<=m.tS){m.tE=null;}}catch(e){m.err=typeof e==='string'?e:'Image non extraite. Réessayez.';}renderChrono();renderFT();},
+ chrE:async()=>{const a=curAtt(),m=a&&a.m,v=$('#mv');if(!m||!v)return;if(m.tS==null)return toast('Touchez d’abord « Début de la stabilité ».');try{const g=await grab(v);if(g.t<=m.tS){m.err='La fin doit être après le début : avancez la vidéo puis retouchez.';}else{m.err='';m.tE=g.t;setImg(m,'B',g);}}catch(e){m.err=typeof e==='string'?e:'Image non extraite. Réessayez.';}renderChrono();renderFT();},
+ imgAB:async w=>{const a=curAtt(),m=a&&a.m,v=$('#mv');if(!m||!v)return;try{const g=await grab(v);m.err='';setImg(m,w,g);toast('Image '+w+' choisie à '+fmt(g.t,2)+' s.');}catch(e){m.err=typeof e==='string'?e:'Image non extraite. Réessayez.';}renderChrono();renderFT();},
+ ftView:w=>{const m=curAtt().m;m.view=w;if(w==='A')m.on='a';if(w==='B')m.on='b';renderFT();},
+ ftGrid:()=>{const m=curAtt().m;m.grid=!m.grid;renderFT();},
+ ftLine:o=>{const m=curAtt().m;if(o==='clear')m.guides=[];else{if(m.guides.length>=6)return toast('Six lignes maximum.');m.guides.push({o,p:.5});}renderFT();},
+ ftType:k=>{const m=curAtt().m;m.type=k;m.on=m.marks[k].a&&!m.marks[k].b?'b':'a';renderFT();},
+ ftOn:w=>{curAtt().m.on=w;renderFT();},
+ ftDel:k=>{const m=curAtt().m;m.marks[k]={a:null,b:null};m.on='a';renderFT();},
+ ftUnit:u=>{curAtt().m.unit=u;renderFT();},
+ toConfront:()=>{const a=curAtt();a.stage='confront';go('confront');},
+ memoGo:i=>{UI.memoAuto=+i;go('library','memos');},
+ toDefi:()=>{const a=curAtt();a.confronted=true;a.pk=priorityOf(a);a.priority=a.pk;a.stage='defi';go('defi');},
+ setHelped:()=>{const t=tmp();if(!t.helped)return toast('Choisissez une réponse (« Incertain » est accepté).');curAtt().helped=t.helped;render();},
+ pickCorr:a=>{const at=curAtt();if(at.done)return;if(!corrById(at.pk,a))return;if(at.danger)return;at.correction=a;finalize(at);render();},
+ reqVal:()=>{const p=peekProg(cur.pairKey,cur.cid);if(!p||p.series<2||p.danger||p.validated)return toast('Demande impossible : il faut deux réussites consécutives, sans arrêt sécurité.');p.requested=true;save();go('bilan');},
+ tvalid:()=>{UI.tval={};go('tvalid');},
+ tvalidFor:a=>{const [k,cid]=a.split('|');if(k!==cur.pairKey){if(cycleHasVideo())return toast('Validez sur l’iPad du groupe, ou terminez d’abord le binôme en cours.');cur.pairKey=k;dropCycle();}cur.cid=cid;cur.cycle=cur.cycle&&cur.cycle.cid===cid?cur.cycle:null;UI.tval={};go('tvalid');},
+ tv:a=>{UI.tval[a]=!UI.tval[a];render();},
+ tAccept:()=>{if(!UI.tval.seen||!UI.tval.safe)return toast('Confirmez les deux essais et la sécurité.');if(teacherValidate(cur.pairKey,cur.cid)){toast('Validé. Niveau suivant de cette famille débloqué.');UI.tval={};go('bilan');}else toast('Validation impossible.');},
+ tRefuse:a=>{const p=peekProg(cur.pairKey,cur.cid);if(!p)return;p.requested=false;p.series=0;pairObj(cur.pairKey).refusals.push({cid:cur.cid,reason:a,ts:Date.now()});save();UI.tval={};toast('Refus enregistré : '+a+'. Retour à la pratique.');go('bilan');},
+ clearDanger:a=>{const [k,cid]=a.split('|'),p=peekProg(k,cid);if(p){p.danger=false;save();toast('Reprise autorisée.');}render();},
+ tcode:next=>{const v=($('#tcode')||{}).value||'';if(v===String(st().settings.code)){UI.teacherOK=true;render();}else toast('Code incorrect.');},
+ tLock:()=>{UI.teacherOK=false;go('home');},
+ ttab:a=>go('teacher',a),tdetail:a=>go('tdetail',a),ltab:a=>{clearInterval(LIBT);go('library',a);},
+ memoFrame:a=>{clearInterval(LIBT);const [i,j]=a.split('|');memoFrame(+i,+j);},
+ memoPlay:a=>{const i=+a,b=$('#mp'+i);if(LIBT&&LIBF.playing===i){clearInterval(LIBT);LIBT=0;LIBF.playing=null;if(b)b.innerHTML=ICON.play+' Animer';return;}clearInterval(LIBT);document.querySelectorAll('[id^=mp]').forEach(x=>x.innerHTML=ICON.play+' Animer');LIBF.playing=i;if(b)b.innerHTML=ICON.pause+' Pause';let j=LIBF[i]||0;LIBT=setInterval(()=>{j=(j+1)%3;memoFrame(i,j);},1300);},
+ saveSet:()=>{const S=st().settings,num=(id,a,b)=>{const v=parseFloat(($('#set_'+id)||{}).value);return isFinite(v)?Math.min(b,Math.max(a,v)):null;};
+  const g=num('groups',1,12),sb=num('stable',0.5,20),mb=num('mobile',1,40),code=(($('#set_code')||{}).value||'').trim();
+  if(g==null||sb==null||mb==null||!code)return toast('Valeurs invalides.');if(mb<=sb)return toast('Le seuil « mobile » doit dépasser le seuil « stable ».');
+  S.groups=Math.round(g);S.stable=sb;S.mobile=mb;S.code=code.slice(0,20);save();toast('Réglages enregistrés.');render();},
+ exShare:async()=>{const e=exportFile();try{if(e.file&&navigator.canShare&&navigator.canShare({files:[e.file]})){await navigator.share({files:[e.file],title:'Bilan ACRO’LOCK'});st().dirty=false;saveClean();toast('Bilan partagé.');}else{toast('Partage indisponible ici : utilisez Télécharger ou Copier.');}}catch(err){if(err&&err.name!=='AbortError')toast('Partage refusé : utilisez Télécharger ou Copier.');}},
+ exDl:()=>{const e=exportFile();try{const u=URL.createObjectURL(new Blob([e.j],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=e.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);st().dirty=false;saveClean();toast('Téléchargement lancé (Fichiers › Téléchargements). S’il n’apparaît pas, utilisez Copier.');}catch(err){toast('Téléchargement impossible : utilisez Copier le JSON.');}},
+ exCopy:()=>copyText(textSummary()),exCopyJson:async()=>{if(await copyText(JSON.stringify(buildExport()))){st().dirty=false;saveClean();}},
+ imDel:a=>{delete st().imports[a];if(!DEMO)saveClean();render();},
+ eraseAll:async()=>{if(!await confirmBox('Effacer toute la séance : résultats, bilans importés et vidéos de cet iPad ? Action définitive.','Tout effacer'))return;dropCycle();
+  if(DEMO){DEMOST=makeDemoStore();}else{const S=REAL.settings;REAL=newStore(false);REAL.settings=S;try{sessionStorage.removeItem('acrolock-v6');}catch(e){}}cur={pairKey:null,cid:null,cycle:null};UI.selG=null;UI.selP=null;UI.tmp={};toast('Séance effacée.');go('home');},
+ newCycle:async()=>{if(!await confirmBox('Supprimer les vidéos de ce défi ? Les résultats synthétiques sont conservés.','Supprimer'))return;const cid=cur.cid;dropCycle();cur.cycle={cid,atts:[]};render();},
+ cPlay:()=>{const v=[$('#cv0'),$('#cv1')];if(!v[0]||!v[1])return;if(v[0].paused){const s=+($('#cS').value)||0;const st0=s>=CMP.L-0.05?0:s;v.forEach((x,i)=>{try{x.currentTime=CMP.base[i]+st0;}catch(e){}x.play().catch(()=>{});});}else v.forEach(x=>x.pause());},
+ cRate:a=>{[$('#cv0'),$('#cv1')].forEach(x=>{if(x)try{x.playbackRate=+a;}catch(e){}});toast('Vitesse '+fmt(+a,2)+'×');},
+ cGrid:()=>document.querySelectorAll('.cvg').forEach(g=>g.hidden=!g.hidden),
+ stop:()=>{const ov=$('#stopOv');ov.hidden=false;cleanup();const a=curAtt();
+  if(a&&!a.done){a.danger=true;a.correction=null;finalize(a,'danger');}
+  else if(cur.pairKey&&cur.cid){applyResult(cur.pairKey,cur.cid,'danger');pairObj(cur.pairKey).attempts.push({id:rid(),cid:cur.cid,n:0,mode:'nofilm',ts:Date.now(),feel:null,obs:null,measure:{quality:'none',method:null,maxPct:null,dispPct:null,cls:null},agree:[],priority:null,correction:null,helped:null,result:'danger',counted:false});save();}},
+ stopClose:()=>{$('#stopOv').hidden=true;if(cur.pairKey&&cur.cid)go('bilan');else render();},
+ tCam:()=>tCam(),tRec:()=>tRec(),tExp:()=>tExp()
+};
+const CHG={importVid,importJson,tImp};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){e.preventDefault();Promise.resolve(f(el.dataset.arg,el)).catch(err=>{console.error(err);toast('Une erreur est survenue, rien n’est perdu. Réessayez.');});}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.change&&CHG[el.dataset.change])CHG[el.dataset.change](el);});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.ftalpha){const m=curAtt()&&curAtt().m;if(m){m.alpha=+el.value;drawFT();}return;}if(el.dataset&&el.dataset.pslider){const v=$('#'+el.dataset.pslider);if(v){v.pause();try{v.currentTime=+el.value;}catch(er){}}}});
+document.addEventListener('pointerdown',e=>{if(e.target.type==='range')e.target._drag=true;});
+document.addEventListener('pointerup',()=>document.querySelectorAll('input[type=range]').forEach(r=>r._drag=false));
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tcode'){ACT.tcode();}});
+window.addEventListener('beforeunload',e=>{if(REAL.dirty||cycleHasVideo()){e.preventDefault();e.returnValue='';}});
+try{history.pushState({a:1},'');window.addEventListener('popstate',()=>{history.pushState({a:1},'');if(!$('#modal').hidden||!$('#stopOv').hidden)return;back();});}catch(e){}
+window.addEventListener('error',()=>toast('Une erreur est survenue, rien n’est perdu. Réessayez.'));
+render();
+}
+</script>
+</body>
+</html>
